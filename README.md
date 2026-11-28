@@ -2,6 +2,20 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.62 — Highmere’s three wards and the coastal towns
+
+November 28, 2026
+
+- Highmere now rises through three walkable wards. The south road passes through a single blue-and-gold gate, past terraced gardens and up to the palace. The council hall has an open bell chamber, the guildhall has a round tower, and the garden cascade feeds a continuous stream.
+- Fern Hollow’s curved cedar roofs frame a paved square with a stone well, bucket and timber windlass. The western brook follows the approach road. A stair leads from the inn terrace into the remnant, where roots follow the vault above a stone-ringed device.
+- The inn’s three private bedrooms sit behind curtained openings beside the reception desk. The smithy has a pegged workbench and a separate finishing room. A linen canopy hangs over the provisioner’s counter, with a stockroom behind it.
+- Alderbridge’s meeting tree and timber houses frame a dry village road. A creek runs below the east cottage, where a linen awning shelters the orchard stalls. The lane bends inland above the rocky bank.
+- Valenne Harbor has a cliff stair between its customs street and working quay. Headlands and a low offshore rock shelter three piers, with shallow wash along the stone and deeper water beyond. The customs lookout, sail loft, warehouse and moored boats have distinct silhouettes.
+- Across the four towns, 30 enterable buildings have regional interiors and fittings for their residents’ trades. Twenty bedchambers have individually placed doors. Chimneys reach the roof, and stairs, counters and bedroom walls follow the rooms’ walking surfaces.
+- Use the View button or press V for the authored views of the towns, Fern Hollow service interiors and remnant. Moving returns the camera to the party.
+
+[View the settlement and interior comparisons](https://jumin12.github.io/ember-tide/elyndor/previews/release-v162/index.html)
+
 ## Alpha Version 1.61 — Settlement geography, interiors and entrances
 
 November 28, 2026

@@ -90,12 +90,16 @@ function landmarkRoof(parent,w,d,h,rise,tone,open=false,cover='slate'){
    g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,length/3.25,0,length/3.25,run/2.25,0,run/2.25],2));
    g.setIndex(side<0?[0,1,2,0,2,3]:[0,2,1,0,3,2]);g.computeVertexNormals();return g;
   });
-  landmarkPiece(roof,panel,cover,tone,0,.03,0);
+  const skin=landmarkPiece(roof,panel,cover,tone,0,.03,0);
+  if(activeScene?.kind==='overworld'||activeScene?.kind==='poi'&&['highmere','harbor','alder','fern'].includes(activeScene.key))
+   skin.material=craftSurface(activeScene.key==='fern'?'woodlandShake':/clay|roof/i.test(cover)||new THREE.Color(tone).r>new THREE.Color(tone).b*1.34?'kilnTile':'wardSlate','#f2f0e5');
   landmarkBlock(roof,side*half,-.03,0,.14,.19,length+.04,'wood','#98764b');
   const z=side*(d/2+.06);
   if(!open){
    const g=geo16('landmark-gable',()=>{const outline=new THREE.Shape();outline.moveTo(-.5,0);outline.lineTo(.5,0);outline.lineTo(0,1);outline.closePath();return new THREE.ExtrudeGeometry(outline,{depth:.1,bevelEnabled:false})});
-   landmarkPiece(parent,g,'plaster','#d8b686',0,h,z-.05,w,rise,1);
+   const gable=landmarkPiece(parent,g,'plaster','#d8b686',0,h,z-.05,w,rise,1);
+   if(activeScene?.kind==='overworld'||activeScene?.kind==='poi'&&['highmere','harbor','alder','fern'].includes(activeScene.key))
+    gable.material=craftSurface(activeScene.key==='highmere'?'cutLimestone':'timberInfill','#e2ddc8');
    landmarkBlock(parent,0,h+rise*.42,z+side*.09,.16,rise*.82,.16,'wood','#826145');
   }
   for(const sign of [-1,1])landmarkTimber(parent,V3(sign*(w*.5+.22),h,z+side*.15),V3(0,h+rise+.03,z+side*.15),.18);

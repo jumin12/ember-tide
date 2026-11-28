@@ -72,8 +72,8 @@ function fitVillage110(){
  if(activeScene?.kind!=='poi'||world.userData.villageStreets110)return;
  const houses=(world.userData.buildings??[]).filter(g=>g.userData.worldHouse&&g.userData.footprint&&g.userData.door),lines=streetLines110(),paths=[],summary=[];
  for(const g of houses){
-  const current=g.rotation.y,forge=g.userData.kind==='forge',angles=g.userData.kind==='mill'?[Math.PI/2]:forge?[current]:[current,0,Math.PI/2,Math.PI,-Math.PI/2],choices=[];
-  for(const angle of [...new Set(angles)]){const start=frontagePoint110(g,angle),road=forge?frontStreet110(start,angle,lines):nearestStreet110(start.x,start.z,lines),toward=(road.x-start.x)*Math.sin(angle)+(road.z-start.z)*Math.cos(angle);if(!Number.isFinite(road.d)||toward<-.2)continue;g.userData.planningAngle110=angle;const route=frontageRoute110(start,road,g,houses);if(!route)continue;choices.push({angle,start,road,route,score:road.d+(Math.abs(angle-current)<.01?-.9:0)});}
+  const current=g.rotation.y,forge=g.userData.kind==='forge',angles=g.userData.authoredFrontage?[current]:g.userData.kind==='mill'?[Math.PI/2]:forge?[current]:[current,0,Math.PI/2,Math.PI,-Math.PI/2],choices=[];
+  for(const angle of [...new Set(angles)]){const start=frontagePoint110(g,angle),road=(forge||g.userData.authoredFrontage)?frontStreet110(start,angle,lines):nearestStreet110(start.x,start.z,lines),toward=(road.x-start.x)*Math.sin(angle)+(road.z-start.z)*Math.cos(angle);if(!Number.isFinite(road.d)||toward<-.2)continue;g.userData.planningAngle110=angle;const route=frontageRoute110(start,road,g,houses);if(!route)continue;choices.push({angle,start,road,route,score:road.d+(Math.abs(angle-current)<.01?-.9:0)});}
   delete g.userData.planningAngle110;
   choices.sort((a,b)=>a.score-b.score);const choice=choices[0];
   if(!choice){summary.push({kind:g.userData.kind,at:[g.position.x,g.position.z],connected:false});continue;}

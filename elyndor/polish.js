@@ -138,6 +138,8 @@ renderMenu=function(){menuBeforeOptimization();const quality=$('#setting-quality
 
 // Authored landmarks share the same physical roads, heightfield and collision rules.
 function addAuthoredGateway(){
+ // Highmere builds its south gate with the ward terraces and road floor.
+ if(activeScene?.kind==='poi'&&activeScene.key==='highmere')return;
  const x=-84,z=-59,y=exactGround(x,z),g=new THREE.Group();g.position.set(x,y,z);world.add(g);world.userData.buildings.push(g);g.userData.landmark='Highmere gate';
  for(const side of[-1,1]){const xx=side*8.3;box(xx,5.2,0,4.5,10.4,4.8,'wall','#c5c8bf',g);for(const yy of[.4,4.2,9.7])box(xx,yy,0,4.9,.35,5.1,'wall','#d3d3c8',g);for(let k=0;k<4;k++)box(xx-1.8+k*1.2,10.7,2.2,.8,.85,.75,'wall','#bdc3b9',g);for(const zz of[-2.1,2.1])smallWindow(g,xx,6.3,zz);box(side*5.8,2.2,0,1.4,4.4,3,'wall','#b7bfb6',g);lantern(side*5.2,2.85,1.8,g);obstacle(x+xx,z,4.7,5,'gate tower');obstacle(x+side*5.8,z,1.4,3,'gate pillar');
   box(xx,5.8,2.46,1.5,3.8,.06,'cloth','#3e596f',g);for(const sign of[-1,1])box(xx+sign*.72,5.8,2.5,.055,3.8,.035,'metal','#c4a963',g);box(xx,3.92,2.5,1.5,.08,.035,'metal','#c4a963',g);}

@@ -81,7 +81,7 @@ trimPoiWorld=function(){
 const harborGardenBefore24=harborGardens15;
 harborGardens15=function(){
  harborGardenBefore24();if(activeScene.key!=='harbor')return;const rng=seeded(240881),b=activeScene.bounds;
- for(const[x,z]of[[260,49],[381,50]])brookHouse(x,z,9,8,'home');rebuildColliderGrid();
+ brookHouse(260,49,9,8,'home');brookHouse(358,60.1,8.63,6.05,'home','quayStore');rebuildColliderGrid();
  for(let i=0;i<3600;i++){const x=mix(b[0]+5,b[1]-5,rng()),z=mix(b[2]+5,59,rng());if(roadDistance(x,z)<4||!staticFree(x,z,.5))continue;if(i%57===0&&roadDistance(x,z)>7)buildSolidTree(x,z,.7+rng()*.35,'oak',rng);else plant(x,z,.35+rng()*.4,i%9===0?'flowers':'grassBlades');}
  world.userData.district24={areaRatio:districts24.harbor.areaRatio,bounds:b,roads:districts24.harbor.roads,plots:[{x:260,z:49},{x:381,z:50}]};
 };

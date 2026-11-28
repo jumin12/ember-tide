@@ -6,8 +6,9 @@ function seatingWeight45(x,z,p){const dx=x-p.x,dz=z-p.z,c=Math.cos(p.angle),s=Ma
 function seatedGround45(x,z,base){
  const patches=activeScene?.kind==='poi'&&world?.userData.seating45?.patches;if(!patches)return base;
  // Grade building plots into the outer bank while retaining the open channel.
+ if(activeScene.key==='highmere'&&(springBankDistance(x,z)<.74||(springChannelAt(x,z)?.margin??Infinity)<.72))return base;
  const q=valleyWatercourses[activeScene.key];
- const bank=q&&x>=q.x0&&x<=q.x1?smooth(streamWidth(q,x)-.12,streamWidth(q,x)+2.55,Math.abs(z-q.centre(x))):1;
+ const bank=q?smooth(-.12,2.55,streamDistance(q,x,z)):1;
  if(bank===0)return base;
  let sum=base,total=1;
  for(const p of patches){const blend=seatingWeight45(x,z,p);if(blend<=0)continue;if(blend>1-1e-8)return mix(base,p.level,bank);const weight=blend/(1-blend);sum+=p.level*weight;total+=weight;}

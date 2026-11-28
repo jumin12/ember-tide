@@ -3,13 +3,29 @@
 const authoredGroundBefore46=groundAt,authoredGroundLevels46=new Map();
 const districtStairPlans={
  highmere:[[-84,-88,-82,-102,7.8,4.5],[-70,-117,-70,-135,7.1,5.6]],
- fern:[[93.5,68.4,92.1,56.7,4.95,3.85]],
- alder:[[133,-101.5,132,-115.8,5.15,4.0]],
- harbor:[[318,63.1,319,48.2,5.28,5.4]]
+ fern:[[86.0,69.0,83.5,56.7,4.95,3.85],[122.15,105.35,116.8,93.35,4.38,4.19]],
+ alder:[[116,-109.0,116,-113.1,5.5,1.12]],
+ harbor:[[318,65.2,319,46.5,5.72,8.35]]
 };
+// Distance along and across the real stair axis; both the underlying
+// earth and the built treads must leave an open channel between the cheeks.
+function stairSection(x,z,f){
+ const [a,b,c,d]=f,dx=c-a,dz=d-b,len=Math.hypot(dx,dz);
+ return {along:((x-a)*dx+(z-b)*dz)/(len*len),across:Math.abs((x-a)*dz-(z-b)*dx)/len};
+}
+function nearCaveSteps(x,z,pad=0){
+ const t=stairSection(x,z,districtStairPlans.fern[1]);
+ return t.across<2.92+pad&&t.along>-.21-pad*.08&&t.along<1.12+pad*.08||Math.hypot((x-124.6)*.78,z-104.2)<2.78+pad;
+}
+function caveForecourt(x,z){
+ const f=districtStairPlans.fern[1],t=stairSection(x,z,f),extent=smooth(103,115,x)*(1-smooth(137,149,x))*(1-smooth(107,113,z))*smooth(76,88,z);
+ const face=1-smooth(97.8,99.2,z),slope=clamp(t.along,0,1);
+ return f[5]*extent*mix(slope,face,smooth(f[4]*.51,f[4]*.51+2.12,t.across));
+}
 function districtShoulder(key,x,z){
  let y=0;
  for(const [sx,sz,ex,ez,width,rise] of districtStairPlans[key]??[]){
+  if(key==='fern'&&sx>110)continue;
   const dx=ex-sx,dz=ez-sz,length=Math.hypot(dx,dz);
   const t=((x-sx)*dx+(z-sz)*dz)/(length*length);
   if(t<=.32||t>=1)continue;
@@ -24,7 +40,7 @@ const townGardenShelves={
  highmere:[[-122,-98,-112,-115,2.6,2.9,10],[-65,-40,-118,-122,2.2,3.0,10],[-115,-93,-72,-74,2.7,1.42,8],[-62,-40,-73,-75,2.1,1.67,8]],
  fern:[[57,83,68,69,3.3,2.24,9],[103,133,66,63,3.5,2.64,9],[98,119,102,99,1.6,1.35,6]],
  alder:[[99,125,-106,-102,1.8,2.3,8],[141,160,-105,-102,2.4,2.52,9],[139,156,-81,-79,2.5,1.35,7]],
- harbor:[[277,306,55,53,2.3,2.02,9],[330,358,51,53,2.2,1.96,7]]
+ harbor:[]
 };
 function gardenShelfLip(s,x){const u=(x-s[0])/(s[1]-s[0]);return mix(s[2],s[3],u)+s[4]*Math.sin(Math.PI*u);}
 function gardenShelfEnd(s,x){return smooth(s[0],s[0]+3.8,x)*(1-smooth(s[1]-3.8,s[1],x));}
@@ -38,11 +54,33 @@ function gardenShelfHeight(key,x,z){
  }
  return y;
 }
+// The lower market, civic precinct and upper ward have individual level
+// platforms. The boulevard rises only inside its two stair cuts.
+const highmereTerraces=[
+ {rise:6.05,flight:0,edge:[[-152,-82],[-130,-77],[-111,-83],[-96,-91],[-83,-95],[-69,-91],[-53,-86],[-39,-81],[-18,-85]]},
+ {rise:7.4,flight:1,edge:[[-152,-120],[-127,-116],[-111,-117],[-96,-117],[-85,-120],[-70,-126],[-56,-122],[-42,-118],[-18,-120]]}
+];
+function cityTerraceEdge(terrace,x){
+ const line=terrace.edge;let j=1;while(j<line.length-1&&x>line[j][0])j++;
+ const a=line[j-1],b=line[j];return mix(a[1],b[1],clamp((x-a[0])/(b[0]-a[0]),0,1));
+}
+function cityWardHeight(x,z){
+ let h=0;
+ for(const terrace of highmereTerraces){
+  const edge=cityTerraceEdge(terrace,x),f=districtStairPlans.highmere[terrace.flight],t=stairSection(x,z,f);
+  const sideRoad=1-smooth(0,7,Math.min(Math.abs(x+135),Math.abs(x+31)));
+  const face=1-smooth(edge-.32-sideRoad*7,edge+.86+sideRoad*7,z);
+  h+=terrace.rise*mix(clamp(t.along,0,1),face,smooth(f[4]*.5+.30,f[4]*.5+2.18,t.across));
+ }
+ return h;
+}
+
+
 function districtRelief(key,x,z){
- if(key==='highmere')return 4.5*(1-smooth(-103,-87,z))+5.6*(1-smooth(-135,-116,z))+districtShoulder(key,x,z)+gardenShelfHeight(key,x,z);
+ if(key==='highmere')return cityWardHeight(x,z);
  if(key==='alder')return 4.0*(1-smooth(-116,-100,z))+.98*smooth(136,152,x)+districtShoulder(key,x,z)+gardenShelfHeight(key,x,z);
  if(key==='fern'){
-  const upland=3.85*(1-smooth(56,70,z)),innRise=2.68*smooth(103,119,x)*smooth(78,96,z);
+  const upland=3.85*(1-smooth(56,70,z)),innRise=caveForecourt(x,z);
   const bank=3.45*Math.exp(-((x-127)**2/138+(z-97)**2/42));
   // The portal is cut into the face of the bank. The path in front of its
   // treads retains a clear floor, while turf wraps both stone shoulders.
@@ -54,37 +92,123 @@ function districtRelief(key,x,z){
 groundAt=function(x,z,...args){
  const p=activeScene?.kind==='poi'&&JRPG_LAYOUTS46[activeScene.key];if(!p||['camp','harbor'].includes(p.theme))return authoredGroundBefore46(x,z,...args);
  const relief=districtRelief(activeScene.key,x,z);
+ if(p.theme==='city'){
+  const middle=riverX(z),half=17,across=Math.abs(x-middle);
+  if(across<half){
+   const banks=mix(authoredGroundBefore46(middle-half,z,...args),authoredGroundBefore46(middle+half,z,...args),clamp((x-middle+half)/(2*half),0,1));
+   return mix(banks,authoredGroundBefore46(x,z,...args),smooth(half-4,half,across))+relief;
+  }
+ }
  if(p.theme==='city'||p.theme==='orchard')return authoredGroundBefore46(x,z,...args)+relief;
  const main=p.courts[0];let level=authoredGroundLevels46.get(activeScene.key);if(level===undefined){level=authoredGroundBefore46(main[0],main[1]);authoredGroundLevels46.set(activeScene.key,level);}
  let distance=Infinity;for(const[cx,cz,r]of p.courts)distance=Math.min(distance,Math.hypot(x-cx,z-cz)-r);
  for(const route of [...p.routes,...p.loops??[]])for(let i=1;i<route.length;i++)distance=Math.min(distance,segmentDistance(x,z,route[i-1],route[i])-6.2);
  const target=level+clamp((z-main[1])*.018+(x-main[0])*.008,-2,2),centre=Math.hypot(x-main[0],z-main[1]);const flattened=mix(target,level,1-smooth(main[2]-3,main[2]+3,centre)),blend=smooth(0,13,distance);return relief+(blend===0?flattened:mix(flattened,authoredGroundBefore46(x,z,...args),blend));
 };
+// The woodland brook runs beside the inbound road. The orchard road stays on dry land.
 const valleyWatercourses={
- fern:{x0:34,x1:167,x:94,w:3.85,span:8.20,level:1.82,slope:.017,
-  centre:x=>106.4+12.1*Math.tanh((x-69)/22)+3.5*Math.sin((x-94)*.060)},
- alder:{x0:65,x1:202,x:91,w:4.10,span:8.75,level:.48,slope:.006,
-  centre:x=>-60.7+9.95*Math.tanh((x-104)/21)+2.60*Math.sin((x-111)*.048)+12.6*smooth(92,112,x)}
+ fern:{alongZ:true,x0:72,x1:148,level:2.10,slope:-.029,x:102,centre:z=>72.2+3.28*Math.sin((z-86)*.108)-.052*(z-96)-Math.max(0,93-z)**2*.106},
+ // The orchard drains below its eastern cottage. Both ends continue past the playable boundary.
+ alder:{x0:118,x1:199,level:2.67,slope:-.022,x:154,width:1.48,centre:x=>-55.35-.105*(x-155)+.020*Math.max(0,155-x)**2+1.54*Math.sin((x-149)*.151)-2.85*Math.exp(-((x-153)**2)/55)},
+ highmere:{x0:-81.4,x1:-51.9,level:2.17,slope:.032,x:-58,centre:x=>-61.92+(-49.5-x)*.66+.012*(x+49.5)**2+.56*Math.sin((x+49.5)*.25)}
 };
-function streamWidth(q,x){return 2.38+.48*Math.cos((x-q.x)*.126)+.29*Math.sin((x-q.x)*.27);}
+// Surveyed water elevations, from the rock spring down to the garden brook.
+const wardSpring={x:-49.5,z:-74.6,width:3.05,courses:[[0,6.91],[3.25,5.07],[7.30,2.63],[12.8,2.46]]};
+function springBankDistance(x,z){
+ const q=wardSpring,depth=q.courses[2][0];
+ return Math.max(Math.abs(x-q.x)-q.width*.5,q.z-z,z-(q.z+depth));
+}
+function springBedHeight(x,z,ground){
+ const q=wardSpring,margin=springBankDistance(x,z);
+ if(margin>3.9)return ground;
+ const t=z-q.z;
+ for(let i=1;i<q.courses.length;i++){
+  const [a,upper]=q.courses[i-1],[b,lower]=q.courses[i];
+  if(t>b&&i<q.courses.length-1)continue;
+  // The low cut begins before the lip so interpolated terrain triangles
+  // cannot protrude from the vertical sheet or the receiving pool.
+  const level=mix(upper,lower,smooth(a+(b-a)*.21,a+(b-a)*.57,t));
+  return mix(Math.min(ground,level-.85),ground,smooth(.71,3.90,margin));
+ }
+ return ground;
+}
+function streamDistance(q,x,z){const t=q.alongZ?z:x;return t<q.x0||t>q.x1?Infinity:Math.abs((q.alongZ?x:z)-q.centre(t))-streamWidth(q,t);}
+function streamWidth(q,x){return (q.width??(q.alongZ?2.89:2.38))+.48*Math.cos((x-q.x)*.126)+.29*Math.sin((x-q.x)*.27);}
 function streamLevel(q,x){return q.level+(x-q.x)*q.slope;}
+// Join the last fall to the brook with the same water surface. The first
+// section shares the brook's two bank vertices and the last meets the chute.
+const springBend=(()=>{
+ const q=valleyWatercourses.highmere,a=V3(q.x1,streamLevel(q,q.x1),q.centre(q.x1));
+ const b=V3(wardSpring.x,2.63,wardSpring.z+7.28);
+ const curve=new THREE.CubicBezierCurve3(a,V3(a.x+2.38,a.y+.046,a.z-1.22),V3(b.x,b.y,b.z+2.92),b);
+ const rows=[];let distance=0;
+ for(let j=0;j<=20;j++){
+  const t=j/20,p=curve.getPoint(t),tangent=curve.getTangent(t);
+  if(j)distance+=p.distanceTo(rows[j-1].center);
+  const n=V3(-tangent.z,0,tangent.x).normalize().lerp(V3(0,0,1),1-smooth(0,.40,t)).normalize();
+  rows.push({center:p,normal:n,width:mix(streamWidth(q,q.x1),wardSpring.width*.5,smooth(0,1,t)),distance});
+ }
+ return rows;
+})();
+function springChannelAt(x,z){
+ if(x< -56||x> -44||z< -71||z> -56)return null;
+ let separation=Infinity,level=0;
+ for(let i=1;i<springBend.length;i++){
+  const a=springBend[i-1],b=springBend[i],dx=b.center.x-a.center.x,dz=b.center.z-a.center.z;
+  const t=clamp(((x-a.center.x)*dx+(z-a.center.z)*dz)/(dx*dx+dz*dz),0,1);
+  const margin=Math.hypot(x-a.center.x-t*dx,z-a.center.z-t*dz)-mix(a.width,b.width,t);
+  if(margin<separation){separation=margin;level=mix(a.center.y,b.center.y,t);}
+ }
+ return {margin:separation,level};
+}
+
+
 const groundBeforeValleyStreams=groundAt;
 groundAt=function(x,z,...rest){
- const ground=groundBeforeValleyStreams(x,z,...rest),q=activeScene?.kind==='poi'&&valleyWatercourses[activeScene.key];
- if(!q||x<q.x0||x>q.x1)return ground;
- const across=Math.abs(z-q.centre(x)),w=streamWidth(q,x);
- if(across>w+4.6)return ground;
- const waterY=streamLevel(q,x),bed=waterY-.98+1.30*smooth(w-.96,w+.44,across);
- return mix(bed,ground,smooth(w+.44,w+4.60,across));
+ const district=activeScene?.kind==='poi'?activeScene.key:'';
+ const relief=district==='highmere'?1.85*(1-smooth(-159,-82,z)):district==='fern'?4.3*(1-smooth(39,66,z)):0;
+ let ground=groundBeforeValleyStreams(x,z,...rest)+relief;
+ const q=activeScene?.kind==='poi'&&valleyWatercourses[activeScene.key];
+ if(!q)return ground;
+ const t=q.alongZ?z:x,w=streamWidth(q,t),across=streamDistance(q,x,z)+w;
+ if(across<=w+4.60){
+  const bed=streamLevel(q,t)-.98+1.30*smooth(w-.96,w+.44,across);
+  ground=mix(bed,ground,smooth(w+.44,w+4.60,across));
+ }
+ if(district!=='highmere')return ground;
+ const bend=springChannelAt(x,z);
+ if(bend&&bend.margin<3.8)ground=mix(Math.min(ground,bend.level-.94),ground,smooth(.28,3.8,bend.margin));
+ return springBedHeight(x,z,ground);
 };
 function placeHouse46(spec,kit){
  const[x,z,w,d,turn=0,role]=spec,first=colliders.length,plants=Object.fromEntries(Object.entries(world.userData.plantMatrices).map(([k,a])=>[k,a.length]));
  const g=kit==='forest'?woodlandHouse(x,z,w,d,role):kit==='camp'?reliefShelter(x,z,w,d):kit==='city'?royalHouse(x,z,w,d):brookHouse(x,z,w,d,'home',role);
- orientHouse46(g,turn*Math.PI/2,first,plants);g.userData.authored46=true;return g;
+g.userData.authoredFrontage=!!spec[6];orientHouse46(g,turn*Math.PI/2,first,plants);g.userData.authored46=true;return g;
+}
+// Follow the perimeter of oblique foundations with shallow horizontal bands.
+function fitRotatedFoundation(g,angle,first,matrix){
+ const rotated=[],s=Math.sin(angle),c=Math.cos(angle);
+ for(const solid of colliders.slice(first)){
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>V3(solid.x+i*solid.w,0,solid.z+j*solid.d).applyMatrix4(matrix));
+  const min=Math.min(...corners.map(p=>p.z)),max=Math.max(...corners.map(p=>p.z));
+  const rows=Math.abs(s*c)<.001?1:Math.max(1,Math.ceil((max-min)/.46));
+  for(let row=0;row<rows;row++){
+   const lo=mix(min,max,row/rows),hi=mix(min,max,(row+1)/rows),xs=[];
+   for(let i=0;i<4;i++){
+    const a=corners[i],b=corners[(i+1)%4];
+    if(a.z>=lo-.00001&&a.z<=hi+.00001)xs.push(a.x);
+    for(const z of [lo,hi])if((a.z-z)*(b.z-z)<=0&&Math.abs(b.z-a.z)>.00001)xs.push(mix(a.x,b.x,(z-a.z)/(b.z-a.z)));
+   }
+   const left=Math.min(...xs),right=Math.max(...xs);
+   rotated.push({...solid,x:(left+right)/2,z:(lo+hi)/2,w:(right-left)/2,d:(hi-lo)/2});
+  }
+ }
+ colliders.splice(first,colliders.length-first,...rotated);
+ houseParts110.set(g,rotated);
 }
 function orientHouse46(g,angle,first,plants){
  const x=g.position.x,z=g.position.z,m=new THREE.Matrix4().makeTranslation(x,0,z).multiply(new THREE.Matrix4().makeRotationY(angle)).multiply(new THREE.Matrix4().makeTranslation(-x,0,-z));
- if(Math.abs(angle)>.001){for(const c of colliders.slice(first)){const q=V3(c.x,0,c.z).applyMatrix4(m);c.x=q.x;c.z=q.z;if(Math.abs(Math.sin(angle))>.5)[c.w,c.d]=[c.d,c.w];}for(const[k,start]of Object.entries(plants))for(let i=start;i<world.userData.plantMatrices[k].length;i++)world.userData.plantMatrices[k][i].premultiply(m);g.rotation.y=angle;g.userData.door?.applyMatrix4(m);g.userData.front?.applyAxisAngle(V3(0,1,0),angle);}
+ if(Math.abs(angle)>.001){if(g.userData.authoredFrontage)fitRotatedFoundation(g,angle,first,m);else for(const c of colliders.slice(first)){const q=V3(c.x,0,c.z).applyMatrix4(m);c.x=q.x;c.z=q.z;if(Math.abs(Math.sin(angle))>.5)[c.w,c.d]=[c.d,c.w];}for(const[k,start]of Object.entries(plants))for(let i=start;i<world.userData.plantMatrices[k].length;i++)world.userData.plantMatrices[k][i].premultiply(m);g.rotation.y=angle;g.userData.door?.applyMatrix4(m);g.userData.front?.applyAxisAngle(V3(0,1,0),angle);}
 }
 const authoredSettlementsBefore46=buildSettlements;
 buildSettlements=function(...args){
@@ -92,7 +216,7 @@ buildSettlements=function(...args){
  for(const house of spec.houses??[])placeHouse46(house,spec.theme);
  if(activeScene.key==='highmere'){
   PLACES.council=[-92,-131];PLACES.aidOffice=[-55,-104];
-  for(const[id,w,d,kind,turn]of[['council',15.3,12.8,'council',1],['aidOffice',12,10,'council',0],['archives',16,13,'archives',0],['inn',14,12,'inn',-1]]){const first=colliders.length,plants=Object.fromEntries(Object.entries(world.userData.plantMatrices).map(([k,a])=>[k,a.length])),g=openHall(id,w,d,kind);if(g){orientHouse46(g,turn*Math.PI/2,first,plants);g.userData.authored46=true;g.userData.interior46=id==='inn'?'highmereInn':id;}}
+  for(const[id,w,d,kind,turn]of[['council',17.0,10.5,'council',-.07],['aidOffice',12,10,'council',0],['archives',16,13,'archives',0],['inn',14,12,'inn',-1]]){const first=colliders.length,plants=Object.fromEntries(Object.entries(world.userData.plantMatrices).map(([k,a])=>[k,a.length])),g=openHall(id,w,d,kind);if(g){orientHouse46(g,turn*Math.PI/2,first,plants);g.userData.authored46=true;g.userData.authoredFrontage=true;g.userData.interior46=id==='inn'?'highmereInn':id;}}
  }
 };
 function mechanism46(x,z){
@@ -129,7 +253,7 @@ conceptCourt38=function(key){
  const plan=JRPG_LAYOUTS46[key];if(!plan||key==='harbor')return authoredCourtBefore46(key);
  world.userData.concept38={name:plan.theme+' · Authored plaza and approach',reservedRoadShoulder:4.5};
  if(POIS[key].kind==='town'&&key!=='relief'){
-  const[x,z]=plan.courts[0],y=groundAt(x,z),g=new THREE.Group();g.position.set(x,y,z);world.add(g);
+  const[x,z]=key==='fern'?[68,85]:plan.courts[0],y=groundAt(x,z),g=new THREE.Group();g.position.set(x,y,z);world.add(g);
   mesh(new THREE.CylinderGeometry(1.75,1.95,.8,14),material('wall','#c7cbb5'),0,.4,0,g);mesh(new THREE.CylinderGeometry(1.45,1.45,.05,14),material('window','#86b7bb',{emissive:'#497d82',emissiveIntensity:.15}),0,.83,0,g);obstacle(x,z,3.5,3.5,'town well');
   for(const[dx,dz,angle]of[[-9,3,Math.PI/2],[9,3,-Math.PI/2]])if(staticFree(x+dx,z+dz,1))bench(x+dx,z+dz,angle);
  }

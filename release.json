@@ -1,27 +1,43 @@
 {
-  "release": "elyndor-alpha-1.61-settlement-geography-and-interiors-2026-11-28",
-  "version": "Alpha Version 1.61",
+  "release": "elyndor-alpha-1.62-wards-and-coastal-towns-2026-11-28",
+  "version": "Alpha Version 1.62",
   "game": "The Last Light of Elyndor",
   "artifact": {
     "file": "index.html",
-    "bytes": 8198170,
-    "sha256": "42eececf44f00743c52c03e75d7aa94f517d7898e2198b820ebc49b0277a666a",
+    "bytes": 8323990,
+    "sha256": "82637b4cd767e020e5610550386f67145caf9df947bdbcd4c31530d9086501d5",
     "offline": false,
     "delivery": "HTML and same-origin native runtime assets"
   },
   "githubHistory": {
     "firstCommit": "8a061609410b54af58775c8bbeaab15981a55acc",
     "firstDate": "2026-10-22",
-    "previousRelease": "896f73b4745c5f2eddf9d8ccb2efc8ae37190ea5"
+    "previousRelease": "d5ac5cdf9dbc5145a9adc7c63e81b601a237a07a"
   },
   "changes": [
-    "Highmere rises through planted stone terraces to a palace with an audience chamber. In Alderbridge, the western road crosses an orchard stream and climbs toward the meeting tree and workshops.",
-    "Fern Hollow’s smithy and provisioner face the village square, with the inn above the stream and its stone bridge. The inn has three private guest rooms, the smithy has a forge bellows and a finishing room, and the provisioner has a stocked back room.",
-    "Valenne Harbor’s curved stone quay shelters two working piers. The raised customs street overlooks the docks, and a separate door leads into the bonded warehouse.",
-    "The remnant’s daylight stair leads down to a flagstone hall. The device stands on a smaller platform to the right, beside a passage into an instrument chamber.",
-    "Thirty more buildings can be explored, including cottages, workshops and the palace. Leaving one returns the party to the same doorway. Town boundaries follow visible terrain, bridge decks and stairs match the walking surface, and the old staircase through the herbalist’s cottage is gone."
+    "Highmere now rises through three walkable wards. The south road passes through a single blue-and-gold gate, past terraced gardens and up to the palace. The council hall has an open bell chamber, the guildhall has a round tower, and the garden cascade feeds a continuous stream.",
+    "Fern Hollow’s curved cedar roofs frame a paved square with a stone well, bucket and timber windlass. The western brook follows the approach road. A stair leads from the inn terrace into the remnant, where roots follow the vault above a stone-ringed device.",
+    "The inn’s three private bedrooms sit behind curtained openings beside the reception desk. The smithy has a pegged workbench and a separate finishing room. A linen canopy hangs over the provisioner’s counter, with a stockroom behind it.",
+    "Alderbridge’s meeting tree and timber houses frame a dry village road. A creek runs below the east cottage, where a linen awning shelters the orchard stalls. The lane bends inland above the rocky bank.",
+    "Valenne Harbor has a cliff stair between its customs street and working quay. Headlands and a low offshore rock shelter three piers, with shallow wash along the stone and deeper water beyond. The customs lookout, sail loft, warehouse and moored boats have distinct silhouettes.",
+    "Across the four towns, 30 enterable buildings have regional interiors and fittings for their residents’ trades. Twenty bedchambers have individually placed doors. Chimneys reach the roof, and stairs, counters and bedroom walls follow the rooms’ walking surfaces.",
+    "Use the View button or press V for the authored views of the towns, Fern Hollow service interiors and remnant. Moving returns the camera to the party."
   ],
   "releaseNotes": [
+    {
+      "version": "Alpha Version 1.62",
+      "title": "Highmere’s three wards and the coastal towns",
+      "date": "November 28, 2026",
+      "items": [
+        "Highmere now rises through three walkable wards. The south road passes through a single blue-and-gold gate, past terraced gardens and up to the palace. The council hall has an open bell chamber, the guildhall has a round tower, and the garden cascade feeds a continuous stream.",
+        "Fern Hollow’s curved cedar roofs frame a paved square with a stone well, bucket and timber windlass. The western brook follows the approach road. A stair leads from the inn terrace into the remnant, where roots follow the vault above a stone-ringed device.",
+        "The inn’s three private bedrooms sit behind curtained openings beside the reception desk. The smithy has a pegged workbench and a separate finishing room. A linen canopy hangs over the provisioner’s counter, with a stockroom behind it.",
+        "Alderbridge’s meeting tree and timber houses frame a dry village road. A creek runs below the east cottage, where a linen awning shelters the orchard stalls. The lane bends inland above the rocky bank.",
+        "Valenne Harbor has a cliff stair between its customs street and working quay. Headlands and a low offshore rock shelter three piers, with shallow wash along the stone and deeper water beyond. The customs lookout, sail loft, warehouse and moored boats have distinct silhouettes.",
+        "Across the four towns, 30 enterable buildings have regional interiors and fittings for their residents’ trades. Twenty bedchambers have individually placed doors. Chimneys reach the roof, and stairs, counters and bedroom walls follow the rooms’ walking surfaces.",
+        "Use the View button or press V for the authored views of the towns, Fern Hollow service interiors and remnant. Moving returns the camera to the party."
+      ]
+    },
     {
       "version": "Alpha Version 1.61",
       "title": "Settlement geography, interiors and entrances",
@@ -1080,12 +1096,6 @@
     "blendedBattleArenas": 20,
     "groundedStoryBattleEnvironments": 7
   },
-  "validation": {
-    "file": "elyndor/previews/release-v161/verification.json",
-    "sha256": "8511639ccb8052c8713f41ae2926b9a4e58df4a5221928ff4f998fc859aaf517",
-    "finalRelease": "PASS",
-    "desktopAndPhone": true
-  },
   "performance": {
     "scope": "Native Chrome on the test PC and browser-emulated phone layouts. Local benchmarks depend on hardware and workload; no physical-phone or universal-frame-rate guarantee.",
     "playerSilhouette": "One draw using the existing scene depth/stencil; no per-tree ray scan",
@@ -1123,9 +1133,9 @@
     "spriteLighting": "Coherent party and NPC canopy reception outside combat; original art and sampling retained"
   },
   "previousPublishedRelease": {
-    "version": "Alpha Version 1.60",
-    "commit": "896f73b4745c5f2eddf9d8ccb2efc8ae37190ea5",
-    "sha256": "321204d4374bc8cc21fa2f2af67836937f6ad35aa4a3190b8bcb3bc719256977"
+    "version": "Alpha Version 1.61",
+    "commit": "d5ac5cdf9dbc5145a9adc7c63e81b601a237a07a",
+    "sha256": "42eececf44f00743c52c03e75d7aa94f517d7898e2198b820ebc49b0277a666a"
   },
   "housing": {
     "maximumOwnedHomes": 1,
@@ -1169,5 +1179,11 @@
     "itemAndGoldCheats": true,
     "guidedComboPractice": true,
     "allAbilityPreviews": true
+  },
+  "validation": {
+    "file": "elyndor/previews/release-v162/verification.json",
+    "sha256": "1c87a15665865d4eb7934657c6d632526d325802c9857556da9cd306770797c9",
+    "finalRelease": "PASS",
+    "desktopAndPhone": true
   }
 }

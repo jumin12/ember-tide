@@ -1,0 +1,31 @@
+{
+  "version": "Alpha Version 1.62",
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8323990,
+    "sha256": "82637b4cd767e020e5610550386f67145caf9df947bdbcd4c31530d9086501d5",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "releaseBase": "d5ac5cdf9dbc5145a9adc7c63e81b601a237a07a",
+  "galleryViews": 52,
+  "releaseToReleaseViews": 8,
+  "desktopAndEmulatedPhone": [
+    "alder",
+    "depths",
+    "fern",
+    "fernCanopyInn",
+    "fernHollowSmithy",
+    "fernHollowSupplies",
+    "harbor",
+    "highmere"
+  ],
+  "addressDoorRoundTrips": 30,
+  "stairFlightsTestedBothWays": 6,
+  "fernServices": [
+    "inn",
+    "smithy",
+    "supplies"
+  ],
+  "saveCompatibility": "Legacy save migrations, recovery and export passed."
+}

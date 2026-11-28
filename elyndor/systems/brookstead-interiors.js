@@ -168,7 +168,7 @@ function enrichRoom66(id){
  // The wall silhouette is a cutaway: all rails and braces terminate at the
  // wall. No roof members cross the playable room or the camera's sightline.
  for(const side of[-1,1])for(const z of[-6,-2,2,6])roomPart66('Wall oak pilaster',side*10.02,3.65,z,.23,7.3,.22,'darkWood','#9d8c73');
- for(const x of[-8.4,-4.8,4.8,8.9]){const y=type==='inn'?6.05:5.20;roomPart66('Brass lantern wall bracket',x,y+.65,-7.42,.10,.14,.62,'metal','#9b8159');roomLantern66(x,y,-7.02);}
+ for(const x of[-8.4,id==='brookForge'?-3.82:-4.8,type==='inn'?3.76:4.8,8.9]){const y=type==='inn'?6.05:5.20;roomPart66('Brass lantern wall bracket',x,y+.65,-7.42,.10,.14,.62,'metal','#9b8159');roomLantern66(x,y,-7.02);}
  for(const x of[-9.5,9.5]){roomPlant29(x,0,5.5,1.35,true);roomPart66('Wall planter shelf',Math.sign(x)*9.65,5.48,-1.3,1.2,.14,1,'wood','#a59377');roomPart66('Planter shelf wall bracket',Math.sign(x)*10.02,5.26,-1.3,.38,.45,.5,'wood','#a59377');roomPlant29(x,5.55,-1.3,1.0);}
  const counters=type==='inn'?[[-5.1,-4.9,8.5,1.36]]:id==='brookForge'?[[.2,-5,4.5,1.5]]:type==='shop'?[[-4.8,-4.2,7,1.46]]:[];
  for(const[x,z,w,h]of counters){const front=z+.74;for(const y of[.14,h-.11])roomPart66('Counter framed rail',x,y,front,w+.1,.13,.13,'darkWood','#a5906e');for(let i=0;i<5;i++)roomPart66('Counter panel stile',x-w*.48+i*w*.24,h*.5,front,.11,h-.2,.14,'wood','#ae9a79');}
@@ -203,7 +203,7 @@ function buildBrookFixtures66(id){
   stockedShelf29(-5.5,-7.25,7.6,false,66);
   roomPart66('Inn service counter',-5.1,.68,-4.9,8.5,1.36,1.4,'panel29','#b59d78');roomPart66('Polished bar top',-5.1,1.42,-4.9,8.9,.15,1.75,'wood','#c3ab85');obstacle(-5.1,-4.9,8.8,1.75,'inn counter');
   for(const x of[-8.8,-6.8,-4.8,-2.8]){roomMug29(x,1.51,-4.9);roomBottle29(x+.35,1.51,-5.15,1,.65);}roomCandle(-8.7,1.52,-4.8);roomPlant29(-1.5,1.52,-4.9,.8,true);
-  roomFire29(6,-6.6);roomPainting29(6,4.7,-7.34,3.4,1.5);
+  roomFire29(6,-6.6);
   roomRug29(-4.4,1.5,5.7,4.5);roomRug29(3.8,1.8,5.2,4.8);
   roomTable29(-4.4,1.4,1.05);roomTable29(3.7,1.7,1.05);
   for(const [x,z]of[[-4.4,-.65],[-4.4,3.5],[3.7,-.4],[3.7,3.7]])roomChairFacing29(x,z,x,z<0?1:1.8);
@@ -212,7 +212,7 @@ function buildBrookFixtures66(id){
   for(const [x,z]of[[-9,-6.5],[-8.3,-6.8]])barrel(x,z);
   createInteraction('inn',1.1,-3.8,'Rest at the inn',id==='highmereInn'?'capital-inn':'innkeeper');createInteraction('sleep',6.2,-2.2,'Rest by the hearth until morning');
  }else if(id==='brookForge'){
-  roomFire29(-6,-6.6);const hood=mesh(geo16('room66-forge-hood',()=>{const g=new THREE.CylinderGeometry(.9,1.95,1.8,4,1,false);g.rotateY(Math.PI/4);return g;}),roomMaterial29('metal','#626a6a'),-6,4.55,-6.7);hood.scale.z=.7;hood.name='Tapered forge hood';roomPart66('Forge chimney',-6,6.40,-7,1.8,2.4,1.1,'wall','#a19b87');
+  roomFire29(-6,-6.6);
   anvil67(-4.8,-.1);
   weaponRack66(7,-7.35,4.2);
   roomPart66('Smith workbench',.2,.75,-5,4.5,1.5,1.4,'darkWood','#a08a68');roomPart66('Workbench top',.2,1.57,-5,4.9,.18,1.75,'wood','#bda580');obstacle(.2,-5,4.9,1.9,'smith counter');
@@ -265,9 +265,166 @@ function buildRoomAir66(){
  for(let i=0;i<3;i++){const from=V3(-9.7,4.1,-3.8+(i-1)*.40),to=V3(-1.7+i*.4,.08,1.6+(i-1)*1.2),delta=from.clone().sub(to);const shaft=new THREE.Mesh(geo16('room66-window-shaft',()=>new THREE.CylinderGeometry(.11,.62,1,10,1,true)),shaftMaterial);shaft.position.copy(from).add(to).multiplyScalar(.5);shaft.scale.y=delta.length();shaft.quaternion.setFromUnitVectors(V3(0,1,0),delta.normalize());shaft.name='Soft window daylight';shaft.userData.dynamicFX=true;world.add(shaft);}
 }
 const brookInteriorBefore66=buildJourneyInterior;
+// Interior structure follows the exterior construction. Keep it on the existing
+// wall lines so recessed windows, bedchamber doors and shop aisles stay usable.
+function fitWardRoom(g,spec,id){
+ const town=spec.poi,stone='#cbcfc2',oak='#ad977a',back=-7.49;
+ if(town==='highmere'){
+  const grand=spec.room==='audience'||id==='council'||id==='archives';
+  const faces=[[-8.36,-5.44],[-1.99,1.99],[5.44,8.36]];
+  for(const [a,b] of faces){
+   const center=(a+b)*.5,r=(b-a)*.5,foot=grand?3.84:4.36,spring=5.48;
+   if(spec.type==='inn'&&Math.abs(center)<1)continue;
+   for(const sign of [-1,1]){
+    const x=center+sign*r;
+    dressedBlock(g,x,(spring+foot)*.5,back,.24,spring-foot,.40,'cutLimestone',stone,2.10);
+    dressedBlock(g,x,foot-.08,back,.45,.21,.48,'laidFlags','#acb1a3',1.72);
+    dressedBlock(g,x,spring-.02,back,.39,.19,.48,'cutLimestone','#e1dfce',1.72);
+    const curve=new THREE.QuadraticBezierCurve3(V3(x,spring,back),V3(x-sign*.11,spring+.69,back),V3(center,spring+1.66,back));
+    mesh(new THREE.TubeGeometry(curve,12,.15,6,false),craftSurface('cutLimestone',stone),0,0,0,g);
+   }
+   if(grand){
+    landmarkBoulder(g,center,spring+1.61,back+.025,.24,.28,.20,'wall','#d7d1ae');
+    pennon(g,center,5.44,back+.11,1.08,1.36,'#415d80');
+   }
+  }
+  for(const x of [-7.52,7.52]){
+   const cap=landmarkGroup(g,x,0,back+.09);
+   dressedBlock(cap,0,7.12,0,4.98,.37,.52,'cutLimestone',stone,2.03);
+   for(let j=-3;j<=3;j++)dressedBlock(cap,j*.65,6.82,0,.23,.32,.37,'cutLimestone','#b6bbac',1.74);
+  }
+ }else if(town==='harbor'){
+  const store=spec.room==='cargo'||id==='vhSailmaker'||id==='vhNetshop'||id==='vhCooper';
+  const eave=6.11,height=store?1.31:.90;
+  for(const z of (store?[-5.83,-.85,4.29]:[-5.83,1.71])){
+   for(const s of [-1,1]){
+    beam(V3(s*9.74,eave-.05,z),V3(0,eave+height+.28,z),.147,'wood','#a39378',g);
+    beam(V3(s*9.70,eave-1.56,z),V3(s*7.12,eave+.44,z),.155,'wood','#98856d',g);
+    dressedBlock(g,s*9.45,eave-.25,z,.59,.48,.54,'agedOak','#9e886a',1.86);
+   }
+   if(store&&z<0){
+    dressedBlock(g,0,eave+.28,z,19.35,.25,.31,'agedOak',oak,2.33);
+    for(const x of [-4.85,4.85])beam(V3(x,eave+.35,z),V3(x*.49,eave+height,z),.104,'wood',oak,g);
+   }
+  }
+  if(store){
+   const rack=landmarkGroup(g,-7.47,0,-6.53);
+   for(const h of [4.71,5.16]){const roll=mesh(geo16('sailcloth-roll',()=>new THREE.CylinderGeometry(.215,.221,3.39,16)),craftSurface('loomLinen','#d7d6bd'),0,h,0,rack);roll.rotation.z=Math.PI/2;
+    for(const u of [-1.14,1.14])landmarkHoop(rack,u,h,0,.221,.032,'canvas86','#9b896b').rotation.y=Math.PI/2;}
+   for(const u of [-1.44,1.44]){dressedBlock(rack,u,4.37,0,.19,.25,.89,'agedOak',oak);beam(V3(u,4.36,-.28),V3(u,3.89,-.56),.075,'wood',oak,rack);}
+  }
+ }else if(town==='fern'){
+  for(const s of [-1,1]){
+   const x=s*10.02;
+   for(const z of [-6.52,1.06,5.89]){
+    hallTimber(g,[V3(x,3.06,z),V3(x-s*.31,4.69,z),V3(x-s*1.14,5.91,z),V3(x-s*2.49,6.80,z),V3(x-s*4.17,7.31,z),V3(0,7.91,z)],.20,true);
+   }
+   const gable=landmarkGroup(g,s*6.61,0,back+.08);
+   joineryPanel(gable,0,5.18,0,3.19,.68,'scrollingCarving','#c8bda4');
+   for(const u of [-1.69,1.69])boundTimber(gable,[V3(u,4.19,0),V3(u*.87,5.35,.07),V3(u*.46,6.14,.06),V3(0,6.47,.02)],.108,false);
+  }
+ }else if(town==='alder'){
+  for(const s of [-1,1]){
+   const wall=landmarkGroup(g,s*10.03,0,0,s>0?-Math.PI/2:Math.PI/2);
+   dressedBlock(wall,0,.46,0,15.35,.91,.25,'ashlar','#b3b6a4',2.15);
+   dressedBlock(wall,0,.97,0,15.35,.15,.29,'planedOak',oak,2.11);
+   const bay=landmarkGroup(g,s*7.12,0,back+.08);
+   for(const u of [-2.07,2.07])beam(V3(u,6.79,0),V3(u*.21,4.92,0),.125,'wood',oak,bay);
+   dressedBlock(bay,0,4.84,0,4.44,.22,.30,'agedOak',oak,2.13);
+   dressedBlock(bay,0,5.88,0,.20,2.24,.25,'agedOak',oak);
+  }
+ }
+}
+
+
+// Interior plans follow the household's use. Values are the bedroom side,
+// inner wall offset, bedroom opening, and front of the private wing.
+const privateWingPlans={
+ hmGateLodge:[-1,4.18,-2.22,.48],hmHerald:[1,3.18,-3.38,1.22],hmLinen:[1,4.0,-3.06,1.73],
+ hmWestHall:[-1,2.94,-3.34,2.24],hmEastVilla:[1,3.04,-2.86,2.43],hmSouthHouse:[-1,3.97,-2.19,.64],
+ hmTerraceVilla:[-1,3.20,-3.30,2.14],hmScribe:[1,4.08,-2.34,.83],
+ fhHerbalist:[-1,3.78,-2.04,.46],fhForester:[1,4.19,-2.84,.74],fhWillow:[1,3.20,-3.40,1.86],
+ abOrchard:[1,3.88,-2.25,1.17],abRoadHouse:[-1,3.02,-3.38,2.14],abWeaver:[-1,4.06,-2.19,.85],abPost:[1,4.18,-2.87,.48],
+ vhCaptain:[-1,3.03,-3.28,2.31],vhPilot:[1,4.01,-2.23,.63],vhNetshop:[-1,4.22,-2.62,.50],
+ vhNorthHouse:[1,3.31,-3.38,1.93],vhWestLodge:[-1,3.59,-2.87,1.24]
+};
+function addAddressFittings(g,id,side){
+ const station=landmarkGroup(g,-side*5.90,0,3.0);
+ const oak='#b7a384',iron='#89958e',linen='#d4ccb6';
+ function bench(w,d,h){
+  for(const u of [-1,1])for(const v of [-1,1])dressedBlock(station,u*(w*.5-.17),h*.48,v*(d*.5-.16),.19,h*.96,.20,'agedOak',oak);
+  dressedBlock(station,0,h,0,w,.13,d,'planedOak',oak,1.63);
+  obstacle(station.position.x,station.position.z,w,d,'fitted work station');
+ }
+ if(['vhCaptain','vhPilot','hmGateLodge','vhCustoms','hmScribe','abPost','hmHerald'].includes(id)){
+  const post=id==='abPost'||id==='hmScribe'||id==='hmHerald',w=post?2.46:2.84;
+  bench(w,1.50,1.17);
+  if(post){
+   for(const y of [1.32,1.92,2.49])dressedBlock(station,0,y,-.24,w-.22,.09,.69,'agedOak',oak);
+   for(const u of [-1,-.50,0,.50,1])dressedBlock(station,u*(w*.5-.15),1.91,-.24,.075,1.24,.68,'agedOak','#94836a');
+   for(let j=0;j<7;j++){
+    const xx=(j%4-1.5)*.52,yy=j>3?2.06:1.48;
+    const scroll=mesh(geo16('address-letter-case',()=>new THREE.CylinderGeometry(.085,.089,.53,9)),craftSurface('loomLinen',linen),xx,yy,-.19,station);scroll.rotation.x=Math.PI/2;
+    landmarkBoulder(station,xx,yy,.087,.059,.059,.021,'cloth',id==='hmHerald'?'#9a5651':'#aa7762',j);
+   }
+  }else{
+   const board=landmarkGroup(station,0,1.32,-.02);board.rotation.x=-Math.PI/2+.11;
+   dressedBlock(board,0,0,0,2.13,1.18,.08,'loomLinen','#cfc8a2',1.86);
+   const survey=id==='hmGateLodge';
+   const course=survey?[[-.96,-.35],[-.77,.09],[-.43,.16],[-.12,.03],[.38,.33],[.88,.42]]:[[-.97,-.46],[-.65,-.19],[-.61,.09],[-.30,.21],[-.06,-.11],[.32,-.18],[.43,.11],[.85,.26]];
+   for(let j=1;j<course.length;j++)beam(V3(...course[j-1],.058),V3(...course[j],.058),.032,survey?'earth':'window',survey?'#877860':'#839c98',board);
+   landmarkHoop(board,.72,-.32,.066,.143,.019,'bronze','#a99a74');
+   for(let j=0;j<4;j++){const a=j*Math.PI/2;beam(V3(.72,-.32,.074),V3(.72+.16*Math.cos(a),-.32+.16*Math.sin(a),.074),.012,'metal',iron,board);}
+  }
+ }else if(['hmMercer','abWeaver','vhSailmaker','vhNetshop','hmLinen'].includes(id)){
+  const net=id==='vhNetshop',sail=id==='vhSailmaker',w=sail?3.54:2.40;
+  const loom=landmarkGroup(station,0,0,-.14);loom.rotation.x=-.073;
+  for(const sign of [-1,1]){dressedBlock(loom,sign*w*.5,1.23,0,.15,2.46,.19,'agedOak',oak);dressedBlock(loom,sign*w*.5,.12,.12,.47,.21,1.21,'agedOak',oak);}
+  for(const y of [.73,2.22])beam(V3(-w*.58,y,0),V3(w*.58,y,0),.111,'wood','#9f8b6a',loom);
+  if(net){
+   for(let i=0;i<=12;i++)for(const sign of [-1,1]){const u=w*(i/12-.5),v=Math.min(.90,sign>0?w*.5-u:u+w*.5);if(v>.05)beam(V3(u,2.18,.04),V3(u+sign*v,2.18-v*1.62,.04),.020,'canvas86',linen,loom);}
+  }else{
+   for(let j=0;j<23;j++){const u=w*(j/25-.44);beam(V3(u,.75,.018),V3(u,2.18,.018),.018,'canvas86',linen,loom);}
+   joineryPanel(loom,0,1.12,.055,w*.88,.77,sail?'loomLinen':'embroidery',sail?'#dedbc5':id==='hmMercer'?'#a5b4a1':'#b8aba3');
+  }
+  obstacle(station.position.x,station.position.z,w+.42,1.32,'working frame');
+ }else if(['abWright','vhCooper','hmStonewright','fhForester','hmBinder'].includes(id)){
+  bench(2.66,1.37,1.05);
+  if(id==='abWright'||id==='vhCooper'){
+   const piece=landmarkGroup(station,0,1.11,0);piece.rotation.x=-Math.PI/2;
+   for(const radius of [.48,.56])landmarkHoop(piece,0,0,.054,radius,.044,'wood',oak);
+   if(id==='abWright')for(let j=0;j<8;j++){const a=j*Math.PI/4;beam(V3(0,0,.046),V3(.49*Math.cos(a),.49*Math.sin(a),.046),.032,'wood',oak,piece);}
+   else for(let i=0;i<6;i++){const v=(i-2.5)*.15;dressedBlock(piece,0,v,.04,2*Math.sqrt(.25-v*v),.14,.05,'agedOak',oak);}
+  }else if(id==='hmBinder'){
+   for(let j=0;j<5;j++){const cover=dressedBlock(station,-.67+.29*j,1.32+.024*j,.04,.68,.11,.87,'sageLinen',j%2?'#9ca897':'#a69a80');cover.rotation.y=(j-2)*.073;}
+   for(const sign of [-1,1])dressedBlock(station,.85,1.17,sign*.33,.28,.12,.09,'bronze','#bb996c');
+  }else{
+   for(const [j,w] of [.42,.57,.67].entries()){
+    if(id==='fhForester')beam(V3(-1+j*.71,1.31,-.49),V3(-.95+j*.71,1.31,.48),w*.36,'bark',oak,station);
+    else{dressedBlock(station,(j-1)*.69,1.25,0,w,.26,.57,'cutLimestone','#bec0ad',1.38);dressedBlock(station,(j-1)*.69,1.44,0,w*.76,.12,.47,'cutLimestone','#d5d6c4');}
+   }
+  }
+ }else if(['fhHerbalist','abOrchard','fhWillow','hmTerraceVilla','hmEastVilla','hmWestHall','abRoadHouse','hmSouthHouse','vhNorthHouse','vhWestLodge'].includes(id)){
+  const garden=['fhHerbalist','abOrchard','fhWillow','hmTerraceVilla','hmEastVilla'].includes(id);
+  if(garden){
+   bench(2.30,1.26,.89);
+   for(const s of [-1,1]){
+    landmarkDrum(station,s*.55,.96,0,.22,.36,.43,'clay','#a19178',12);
+    if(id==='abOrchard')for(let j=0;j<7;j++)landmarkBoulder(station,s*.55+.19*Math.cos(j*2.4),1.37+.17*(j===6),.18*Math.sin(j*2.4),.13,.14,.12,'fruit',s<0?'#ae785e':'#bcac64',j);
+    else gardenFern(station,s*.55,1.37,0,id==='fhHerbalist'?1.17:.87,s);
+   }
+  }else{
+   bench(2.39,1.07,.54);
+   dressedBlock(station,0,1.03,-.43,2.31,.79,.14,'scrollingCarving',oak,1.53);
+   for(const s of [-1,1])dressedBlock(station,s*.56,.67,0,.99,.14,.75,'sageLinen',id==='vhWestLodge'?'#92aaa4':'#b6aa8d',1.55);
+  }
+ }
+}
+
+
 function furnishTownAddress(id,spec){
  const g=landmarkGroup(world);g.userData.interiorFixture29=true;
- const side=SCENES[id].name.length%2?1:-1,room=spec.room;
+ const plan=privateWingPlans[id],side=plan?.[0]??(SCENES[id].name.length%2?1:-1),room=spec.room;
  const wood=spec.poi==='fern'?'#b6a287':spec.poi==='harbor'?'#a6a99e':'#afa08a';
  const palace=room==='audience',warehouse=room==='cargo',coast=spec.poi==='harbor';
  // World-scale grain follows each wall continuously across its window cutouts.
@@ -275,7 +432,8 @@ function furnishTownAddress(id,spec){
   if(!m.isMesh)continue;
   const floor=m===world.userData.terrain,wall=/Solid cutaway|around opening|open window/.test(m.name);
   if(!floor&&!wall&&!/wainscot/i.test(m.name))continue;
-  const surface=floor?(palace?'laidFlags':room==='workshop'?'rockLimestone':'planedOak'):wall?(palace?'ashlar':coast&&warehouse?'cedar':'limePlaster'):'agedOak';
+  const surface=floor?(palace?'cutLimestone':room==='workshop'?'laidFlags':coast&&warehouse?'agedOak':'waxedOak')
+   :wall?(palace||spec.poi==='highmere'&&room==='study'?'cutLimestone':coast&&warehouse?'cedar':spec.poi==='fern'?'basketReed':'limePlaster'):'agedOak';
   const color=floor?(palace?'#adafa7':'#a9957e'):wall?(palace?'#c7c9c1':coast?'#a6b2ae':'#c7baa4'):'#9a8870';
   const {x,y,z}=m.position,sc=m.scale.clone(),original=m.geometry;
   m.geometry=geo16('address-uv-'+m.name+[x,y,z,sc.x,sc.y,sc.z].join('/'),()=>{
@@ -288,6 +446,7 @@ function furnishTownAddress(id,spec){
   });
   m.material=craftSurface(surface,color);
  }
+ fitWardRoom(g,spec,id);
  const trusses=palace?[-5.45,-.70,3.94]:[-6.95,-.45,5.64];
  for(const z of trusses)for(const s of [-1,1]){
   const x=s*9.76;
@@ -315,16 +474,40 @@ function furnishTownAddress(id,spec){
   for(const a of [-1,1])for(const b of [-1,1])dressedBlock(g,x+a*(w/2-.23),.60,z+b*(d/2-.19),.19,1.20,.21,'agedOak',wood);
   dressedBlock(world,x,1.31,z,w,.22,d,'planedOak',wood,2.08);obstacle(x,z,w,d,'table');
  };
- function screens(x,doorway){
-  for(const [a,b] of [[-7.54,doorway-1.12],[doorway+1.12,1.45]]){
+ function privateBedroom(x,doorway,front){
+  for(const [a,b] of [[-7.54,doorway-1.12],[doorway+1.12,front]]){
    const d=b-a;
    dressedBlock(g,x,1.98,(a+b)/2,.22,3.96,d,'limePlaster','#c6c1ac',2.18);
    obstacle(x,(a+b)/2,.22,d,'partition');
    for(const z of [a,b])dressedBlock(g,x,2.03,z,.34,4.06,.21,'agedOak',wood,2.10);
   }
   dressedBlock(g,x,3.78,doorway,.39,.46,2.44,'agedOak',wood,1.88);
+  const outer=side*10.13,mid=(outer+x)*.5,span=Math.abs(outer-x);
+  dressedBlock(g,mid,1.98,front,span,3.96,.25,'limePlaster','#d0c8b4',2.05);
+  obstacle(mid,front,span,.25,'bedchamber wall');
+  for(const s of [-1,1])dressedBlock(g,mid+s*(span*.5-.12),2.03,front,.24,4.06,.33,'agedOak',wood,1.86);
+  for(const y of [.22,1.45,3.88])dressedBlock(g,mid,y,front+.028,span,.15,.34,'waxedOak',wood,2.41);
+  for(const s of [-1,0,1]){
+   const u=mid+s*span*.30;
+   dressedBlock(g,u,.82,front+.15,.14,1.18,.15,'agedOak',wood,1.74);
+   if(s)dressedBlock(g,u,2.56,front+.13,.13,2.44,.16,'agedOak',wood,1.72);
+  }
+  const hanging=landmarkGroup(g,mid,0,front+.16);
+  dressedBlock(hanging,0,2.86,0,1.72,.075,.14,'agedOak',wood);
+  joineryPanel(hanging,0,2.20,.09,1.34,1.27,coast?'loomLinen':'embroidery',coast?'#b5bcad':'#b8b29a');
+  world.userData.privateBedroom={side,door:[x,doorway],inside:[x+side*1.86,doorway],bed:[side*7.84,-4.93],front,outer};
  }
+ if(room!=='audience'&&room!=='cargo')addAddressFittings(g,id,side);
  if(room==='audience'){
+  // The canopy is carried by the back of the throne dais, clear of the aisle.
+  const throneCanopy=landmarkGroup(g,0,0,-6.78);
+  for(const s of [-1,1]){
+   dressedBlock(throneCanopy,s*1.69,2.46,-.34,.18,4.92,.20,'waxedOak','#a58f6b');
+   obstacle(s*1.69,-7.12,.20,.23,'canopy support');
+   beam(V3(s*1.68,3.93,-.32),V3(s*1.63,4.83,.54),.082,'wood','#ab9678',throneCanopy);
+  }
+  dressedBlock(throneCanopy,0,4.87,.12,3.74,.19,1.64,'scrollingCarving','#c1af86',1.60);
+  joineryPanel(throneCanopy,0,4.61,.98,3.61,.41,'embroidery','#9aa8b3');
   for(const s of [-1,1])for(const z of [-5.45,-.70,3.94]){
    const x=s*6.38;dressedBlock(g,x,.24,z,1.25,.48,1.28,'laidFlags','#c7c5b7',1.74);
    landmarkDrum(g,x,.48,z,.46,.38,5.50,'wall','#c8cfcb',12);
@@ -350,6 +533,15 @@ function furnishTownAddress(id,spec){
   }
   table(0,-4.12,3.4,1.13);roomBooks29(-.95,1.42,-4.10,3,3);roomLantern66(1.13,1.42,-4.10);
  }else if(room==='cargo'){
+  if(id==='vhEastStore'){
+   const spar=landmarkGroup(g,6.39,0,2.64);
+   for(const u of [-1.08,1.08]){
+    dressedBlock(spar,u,.51,0,.18,.99,.88,'agedOak','#a08d72');
+    for(const side of [-1,1])beam(V3(u,.79,0),V3(u,1.40,side*.49),.079,'wood','#a6906c',spar);
+   }
+   for(let j=0;j<3;j++)beam(V3(-1.85,1.12+.16*Math.floor(j/2),(j%2-.5)*.26),V3(1.82,1.12+.16*Math.floor(j/2),(j%2-.5)*.26),.126,'wood','#b3a58a',spar);
+   obstacle(6.39,2.64,3.76,.97,'spar rack');
+  }
   const stack=(x,z,n)=>{for(let j=0;j<n;j++)wrappedBale(g,x,j*.75,z,2.02,.75,1.39,j%2?'#929f99':'#b7ab91');obstacle(x,z,2.02,1.39,'stacked cargo');};
   for(const s of [-1,1])for(let j=0;j<3;j++)stack(s*(7.22+(j%2)*.66),-5.74+3.14*j,2+(j%2));
   for(const sign of [-1,1]){
@@ -363,19 +555,35 @@ function furnishTownAddress(id,spec){
   }
   table(0,-5.35,4.22,1.52);roomBooks29(-.91,1.42,-5.35,4,7);ropeCoil66(.99,1.42,-5.35,.76);
  }else{
-  screens(side*3.53,-2.82);
-  const niche=landmarkGroup(g,side*6.61,0,-7.43);
-  dressedBlock(niche,0,3.18,0,3.04,.21,.33,'carvedFern',wood);
-  for(const t of [-1,1]){
-   const panel=dressedBlock(niche,t*.78,2.35,.02,1.45,1.48,.10,'embroidery',coast?'#a4b2b1':'#c6ac90',0);panel.rotation.z=t*.015;
+  // These services occupy their whole street premises. Only residential
+  // addresses have a bed and privacy screen in the side bay.
+  const commercial=['vhCustoms','vhSailmaker','vhCooper','abWright','hmBinder','hmMercer','hmStonewright'].includes(id);
+  if(!commercial){
+   privateBedroom(side*(plan?.[1]??3.53),plan?.[2]??-2.82,plan?.[3]??1.45);
+   const niche=landmarkGroup(g,side*6.61,0,-7.43);
+   dressedBlock(niche,0,3.18,0,3.04,.21,.33,'carvedFern',wood);
+   for(const t of [-1,1]){
+    const panel=dressedBlock(niche,t*.78,2.35,.02,1.45,1.48,.10,'embroidery',coast?'#a4b2b1':'#c6ac90',0);panel.rotation.z=t*.015;
+   }
+   const bx=side*7.84,bz=-4.93;
+   dressedBlock(g,bx,.35,bz,2.22,.56,3.70,'agedOak',wood,1.85);
+   dressedBlock(g,bx,.74,bz,2.12,.25,3.60,'loomLinen','#e1d8bd',2.16);
+   dressedBlock(g,bx,.90,bz+.57,2.14,.12,2.30,'sageLinen','#d7d0b1',0);
+   dressedBlock(g,bx,.94,bz-1.13,1.56,.25,.66,'loomLinen','#ebe0c6',1.20);
+   obstacle(bx,bz,2.25,3.74,'bed frame');
+   table(side*5.29,-6.30,1.35,1.04);roomLantern66(side*5.29,1.42,-6.30);
+  }else if(id==='vhCustoms'||id==='hmBinder'){
+   fernBuiltIn(g,side*6.72,-7.06,4.32,3.95,'innLibrary');
+   obstacle(side*6.72,-7.06,4.65,.66,'records cabinet');
+   table(side*6.48,-4.71,3.12,1.45);roomBooks29(side*6.42,1.42,-4.72,5,6);
+  }else if(room==='weaver'){
+   table(side*6.78,-4.76,3.81,1.80);
+   if(id==='vhNetshop')for(const u of [-.93,.35])ropeCoil66(side*6.78+u,1.42,-4.75,.69);
+   else for(const [i,tone] of ['#b7b59e','#c9c4ab','#8f9c94'].entries())roomRoll66(side*6.78+(i-1)*.97,1.42,-4.76,.81,tone);
+  }else{
+   table(side*6.74,-5.25,3.53,1.73);
+   for(const sidePost of [-1,1])dressedBlock(g,side*6.74+sidePost*1.12,1.58,-5.13,.53,.28,1.10,'waxedOak','#b3a28a',1.72);
   }
-  const bx=side*7.84,bz=-4.93;
-  dressedBlock(g,bx,.35,bz,2.22,.56,3.70,'agedOak',wood,1.85);
-  dressedBlock(g,bx,.74,bz,2.12,.25,3.60,'loomLinen','#e1d8bd',2.16);
-  dressedBlock(g,bx,.90,bz+.57,2.14,.12,2.30,'sageLinen','#d7d0b1',0);
-  dressedBlock(g,bx,.94,bz-1.13,1.56,.25,.66,'loomLinen','#ebe0c6',1.20);
-  obstacle(bx,bz,2.25,3.74,'bed frame');
-  table(side*5.29,-6.30,1.35,1.04);roomLantern66(side*5.29,1.42,-6.30);
   const x=-side*4.52;
   roomRug29(side*.63,2.91,3.23,3.51);
   if(room==='home'){
@@ -389,7 +597,12 @@ function furnishTownAddress(id,spec){
    obstacle(-side*8.17,-5.59,1.53,1.10,'iron stove');
   }else{
    table(x,-3.60,4.85,1.67);
-   if(room==='workshop'){
+   if(id==='hmBinder'){
+    roomBooks29(x-1.16,1.42,-3.61,4,9);
+    const press=landmarkGroup(g,x+.86,1.42,-3.61);
+    for(const sign of [-1,1]){dressedBlock(press,sign*.53,.42,0,.15,.84,.21,'agedOak',wood);landmarkDrum(press,sign*.53,.76,0,.068,.068,.27,'metal','#897e69',8);}
+    for(const y of [.09,.56])dressedBlock(press,0,y,0,1.34,.16,.83,'waxedOak','#b5a18a',1.98);
+   }else if(room==='workshop'){
     forgeTool66(x,1.42,-3.57,.45);for(let j=0;j<4;j++)dressedBlock(g,x+side*(1.20+j*.13),1.51,-3.60,.12,.16,.89,'iron102','#929b98');
     const benchWall=landmarkGroup(g,x,0,-7.11);
     dressedBlock(benchWall,0,2.05,0,3.93,.22,.45,'agedOak',wood);
@@ -409,7 +622,13 @@ function furnishTownAddress(id,spec){
     const rack=landmarkGroup(g,x,0,-6.91);
     for(const s of [-1,1])dressedBlock(rack,s*1.82,1.75,0,.20,3.52,.29,'agedOak',wood);
     dressedBlock(rack,0,3.41,0,3.95,.17,.28,'agedOak',wood);
-    for(const s of [-1,1])dressedBlock(rack,s*.86,2.13,0,1.52,2.38,.08,s<0?'sageLinen':'loomLinen','#d7cbb8',0);
+    if(id==='vhNetshop'){
+     for(let j=0;j<9;j++)for(const d of [-1,1]){
+      const u=-1.65+j*.41,other=u+d*.80;
+      if(Math.abs(other)>1.70)continue;
+      beam(V3(u,3.24,.08),V3(other,1.10+.12*Math.cos(j),.08),.020,'canvas86','#b9ad8d',rack);
+     }
+    }else for(const s of [-1,1])dressedBlock(rack,s*.86,2.13,0,1.52,2.38,.08,s<0?'sageLinen':'loomLinen','#d7cbb8',0);
     obstacle(x,-6.91,3.84,.34,'cloth rack');
    }else{
     stockedRoomShelf66(x,-7.06,4.58,room==='study'?3:5);
@@ -435,7 +654,7 @@ buildJourneyInterior=function(id,spawn){
  }
  roomPart66('Exterior door stone threshold',0,.025,7.25,2.7,.08,.48,'wall','#bdb6a1');
  if(!woodland){obstacle(0,-7.9,21,.6,'interior wall');for(const x of[-10.3,10.3])obstacle(x,-.2,.6,15.6,'interior wall');}
- roomDoorMode31='';roomSupportCapture66=true;try{if(woodland)buildFernFixtures(id);else if(spec.room)furnishTownAddress(id,spec);else{buildBrookFixtures66(id);enrichRoom66(id);}}finally{roomSupportCapture66=false;}checkRoomSupports66();
+ roomDoorMode31='';roomSupportCapture66=true;try{if(woodland)buildFernFixtures(id);else if(spec.room)furnishTownAddress(id,spec);else{buildBrookFixtures66(id);enrichRoom66(id);if(['highmere','alder'].includes(spec.poi)){const joinery=landmarkGroup(world);joinery.userData.interiorFixture29=true;fitWardRoom(joinery,spec,id);mergeGroup(joinery);}}}finally{roomSupportCapture66=false;}checkRoomSupports66();
  for(const o of interactables){if(o.actor&&(o.type==='inn'||o.type==='shop')){const inn=spec.type==='inn',forge=id==='brookForge',p=woodland?.staff??(inn?[-4.5,-6.35]:forge?[.2,-6.5]:[-4.5,-5.65]),anchor=woodland?.customer??(inn?[-4.5,-3.55]:forge?[.2,-3.45]:[-4.5,-2.8]);o.actor.x=p[0];o.actor.z=p[1];o.x=anchor[0];o.z=anchor[1];o.serviceAnchor68=true;updateActor(o.actor,0);}if(o.type==='shop'||o.type==='inn')o.radius=2.65;if(o.type==='council')o.radius=4.6;if(o.type==='archivist')o.radius=4.2;if(o.actor){o.actor.scripted=true;o.actor.face='south';o.actor.home={x:o.actor.x,z:o.actor.z};o.actor.action='idle';o.actor.speed=0;updateActor(o.actor,0);npcs.push(o.actor);}}
  createInteraction('interiorExit',0,7.1,'Return outside');Object.assign(interactables.at(-1),{radius:2.3,visualHeight:.2});
  const fixtures=new THREE.Group();fixtures.name='Authored cutaway '+id;fixtures.userData.chunk=true;fixtures.userData.center=V3();world.add(fixtures);const dynamic=new Set(actors.flatMap(a=>[a.mesh,a.shadow]));
@@ -443,7 +662,21 @@ buildJourneyInterior=function(id,spawn){
  mergeGroup(fixtures);world.userData.staticChunks=[fixtures];const lamps=[];world.traverse(o=>{if(o.isPointLight)lamps.push(o);});lamps.forEach(o=>o.removeFromParent());
  world.userData.lanterns=[];for(let i=0;i<6;i++){const l=new THREE.PointLight('#ffc68b',0,8,2);world.add(l);world.userData.lanterns.push(l);}buildRoomAir66();
  world.userData.room66={key:id,identity:woodland?woodland.sub:spec.room??(spec.type==='inn'?'hearth and hospitality':id==='brookForge'?'forge and weapon workshop':spec.type==='shop'?'provisions and travelling goods':spec.type==='archives'?'royal records and reading room':id==='aidOffice'?'aid parcels and reports':'royal council chamber'),footprint:[21,roomDepth],geometryAcrossTime:true,ceilingMembers:0};
- sceneBuildFilter=false;finishJourneyWorld(spawn??[0,5]);scene.background.set('#14171a');scene.fog.near=55;scene.fog.far=110;interior66.built++;
+ // Older journeys can resume in the sleeping bays of the previous floor plan.
+ if(id==='fernCanopyInn'&&Array.isArray(spawn)){
+  const wing=world.userData.guestWing,p=V3(spawn[0],0,spawn[1]).applyMatrix4(wing.local);
+  const bedroom=wing.rooms.find(r=>Math.abs(p.x-r.u)<wing.width*.5-.14&&p.z<=.60&&p.z>=-wing.depth+.20);
+  if(!bedroom&&(spawn[1]<-7.30||(p.z<-.14&&p.x>-wing.width*.50))){
+   const nearest=wing.rooms.reduce((a,b)=>Math.abs(b.u-p.x)<Math.abs(a.u-p.x)?b:a);
+   spawn=nearest.inside;
+  }
+ }
+ sceneBuildFilter=false;
+ if(spawn&&(world.userData.guestWing||world.userData.privateBedroom)){
+  rebuildColliderGrid();
+  const safe=safePoint({x:spawn[0],z:spawn[1]},.65);spawn=[safe.x,safe.z];
+ }
+ finishJourneyWorld(spawn??[0,5]);scene.background.set('#14171a');scene.fog.near=55;scene.fog.far=110;interior66.built++;
 };
 const cameraBeforeRooms66=updateCamera;
 updateCamera=function(dt,instant=false){
@@ -451,7 +684,10 @@ updateCamera=function(dt,instant=false){
  const narrow=clamp((1.4-camera.aspect)/.6,0,1),woodland=!!fernRoomSpecs[activeScene.key];
  const follow=woodland?mix(.24,1,narrow):mix(.14,1,narrow),range=mix(woodland?2.1:.8,woodland?9:8,narrow);
  const look=V3(clamp(player.x*follow,-range,range),woodland?2.18:2.15,clamp(-2.9+player.z*.20,-3.9,-1.1));
- const inside=woodland?1-smooth(-9,-2.5,player.z):0;
+ const wing=woodland&&world.userData.guestWing;
+ const chamberPoint=wing?V3(player.x,0,player.z).applyMatrix4(wing.local):null;
+ const chamber=wing&&wing.rooms.find(room=>Math.abs(chamberPoint.x-room.u)<wing.width*.5&&chamberPoint.z<=.65&&chamberPoint.z>=-wing.depth-.14);
+ const inside=wing?(chamber?1-smooth(-1.65,.55,chamberPoint.z):0):woodland?1-smooth(-9,-2.5,player.z):0;
  if(woodland){
   look.x=clamp(player.x*mix(follow,.91,inside),-8.6,8.6);
   look.z=mix(-3.1+player.z*.26,player.z+.12,inside);
@@ -459,7 +695,20 @@ updateCamera=function(dt,instant=false){
  }
  const offset=(woodland?V3(-.97*(1-inside),mix(4.80,1.62,inside),mix(21.65,4.45,inside)):V3(0,8.8,24)).multiplyScalar(woodland?mix(state.settings.zoom??1,1,inside):state.settings.zoom??1);
  if(woodland)look.z-=inside*1.07;
- cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*6));camera.position.copy(cameraTarget).add(offset);camera.fov=woodland?mix(36,52,inside):34;camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=camera.position.distanceTo(cameraTarget);
+ const privateRoom=world.userData.privateBedroom;
+ const behindWall=privateRoom&&player.z<privateRoom.front-.01&&player.z>-7.58;
+ const bedroomView=behindWall?smooth(-.49,1.40,privateRoom.side*(player.x-privateRoom.door[0])):0;
+ if(bedroomView){
+  const roomFocus=V3(privateRoom.side*6.87,1.48,-4.42);
+  const roomEye=V3(privateRoom.side*6.45,3.20,privateRoom.front-.37);
+  offset.lerp(roomEye.sub(roomFocus),bedroomView);look.lerp(roomFocus,bedroomView);
+ }
+ if(chamber){
+  const roomFocus=V3(chamber.u+(chamberPoint.x-chamber.u)*.13,1.44,-3.59).applyMatrix4(wing.transform);
+  const roomEye=V3(chamber.u,2.89,.42).applyMatrix4(wing.transform);
+  offset.lerp(roomEye.sub(roomFocus),inside);look.lerp(roomFocus,inside);
+ }
+ cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*6));camera.position.copy(cameraTarget).add(offset);camera.fov=woodland?mix(36,chamber?68:52,inside):mix(34,66,bedroomView);camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=camera.position.distanceTo(cameraTarget);
  for(const a of actors){a.mesh.quaternion.copy(camera.quaternion);a.shadow.visible=a.mesh.visible;}
 };
 const roomLightBefore66=updateLighting;
@@ -469,12 +718,15 @@ updateLighting=function(...args){const r=roomLightBefore66(...args);if(!brookRoo
  hemi.color.set(day>.2?'#d6e1df':'#9cacc2');hemi.groundColor.set('#705849');hemi.intensity=.43+day*.38;if(skyBounce17){skyBounce17.color.set('#dfb891');skyBounce17.intensity=.27;}renderer.toneMappingExposure=1.12;
  const woodland=fernRoomSpecs[activeScene.key],forge=activeScene.key==='brookForge'||woodland?.category==='equipment',inn=INTERIORS[activeScene.key]?.type==='inn',hearth=woodland?.hearth?V3(...woodland.hearth):inn?V3(6,1.7,-5.8):forge?V3(-6,1.7,-5.8):V3(-7.4,2,-4.1),anchors=[hearth,V3(-8,3,-.8),V3(8,3,.7),V3(-4,2.6,-4),V3(4,3,-4.5),V3(0,3.4,3)];
  if(woodland){
+  hemi.color.set(day>.2?'#dfe6e5':'#9caebf');hemi.groundColor.set('#777065');hemi.intensity=.60+.57*day;
+  if(skyBounce17){skyBounce17.color.set('#cdc9b6');skyBounce17.intensity=.35;}
+  sun.color.set(day>.2?'#eee8d8':'#91adcf');sun.intensity=.16+1.82*day;
   sun.position.set(-14,11,1.8);sun.updateMatrixWorld(true);
   anchors[1].set(-8.89,4.69,-4.30);anchors[2].set(8.89,4.69,-4.30);
   if(inn){anchors[3].set(3.90,1.25,-13.23);anchors[4].set(7.58,1.25,-13.23);anchors[5].set(-1.57,1.88,-4.19);}
   else{const cx=forge?-.68:-2.17,spread=(forge?1.91:1.67)+.62;anchors[3].set(cx-spread,2.98,-6.96);anchors[4].set(cx+spread,2.98,-6.96);anchors[5].set(cx,3.35,-12.8);}
  }
- world.userData.lanterns.forEach((l,i)=>{if((l.userData.effectUntil??0)>clock)return;l.position.copy(anchors[i]);l.color.set(i===0&&forge?'#ff9a42':'#ffc486');l.intensity=(i===0?(forge?25:inn?21:12):8)*(1+night*.62)*(1+Math.sin(clock*(1.8+i*.17)+i)*.018);l.distance=i===0?9:7;l.decay=2;});
+ world.userData.lanterns.forEach((l,i)=>{if((l.userData.effectUntil??0)>clock)return;l.position.copy(anchors[i]);l.color.set(i===0&&forge?'#ff9a42':woodland&&i!==0?'#e6dbc2':'#ffc486');l.intensity=(i===0?(forge?25:inn?21:12):8)*(1+night*.62)*(1+Math.sin(clock*(1.8+i*.17)+i)*.018);l.distance=i===0?9:7;l.decay=2;});
  sceneryLight.direction.value.copy(sun.position).sub(sun.target.position).normalize();weather.sun.value.copy(sceneryLight.direction.value);sceneryLight.shadowStrength.value=.47;
  return r;
 };

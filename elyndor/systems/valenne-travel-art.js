@@ -495,11 +495,15 @@ waterMaterial62=function(o,...args){
  const basin=local&&o===world.userData.fountain123?.pool;
  const brook=local&&activeScene.key==='brookstead';
  const ribbon=brook&&!basin&&(o.userData.waterRole||o.userData.waterfall||o===water);
- const coast=openSea||(local&&activeScene.key==='harbor');
+ const harborBasin=local&&activeScene.key==='harbor'&&o===water,coast=openSea||harborBasin;
  const before=m.onBeforeCompile,key=m.customProgramCacheKey();
  m.onBeforeCompile=function(shader,...params){
   before.call(this,shader,...params);
   shader.uniforms.riverPainting={value:valenneArt.river};
+  if(harborBasin){
+   shader.vertexShader='attribute float harborDepth;varying float coastDepth;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncoastDepth=harborDepth;');
+   shader.fragmentShader='varying float coastDepth;\n'+shader.fragmentShader;
+  }
   if(travel){
    shader.vertexShader='attribute vec4 riverFrame; varying vec4 channelFrame;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nchannelFrame=riverFrame;');
    shader.fragmentShader='varying vec4 channelFrame;\n'+shader.fragmentShader;
@@ -575,14 +579,26 @@ waterMaterial62=function(o,...args){
    ${!travel?`float nativeLight=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.21,.72,.07))/max(.015,dot(diffuseColor.rgb,vec3(.21,.72,.07)));
    waterColour*=clamp(.63+.32*nativeLight,.62,1.21);
    waterColour=mix(waterColour,froth,clamp(foam62*.87,0.,.76));
-   waterColour=mix(waterColour,sceneMirror,sceneMirrorWeight);
-   gl_FragColor.rgb=mix(waterColour,gl_FragColor.rgb,${coast?'.28':'.12'})+key62*.10*sunFlash;`:
+   ${harborBasin?`float distanceToQuay=p.y-(81.6+10.8*exp(-pow(abs(p.x-281.)/13.304,2.))+10.1*exp(-pow(abs(p.x-354.)/11.832,2.))-5.2*exp(-pow(abs(p.x-319.)/13.565,2.)));
+   float headland=(1.-smoothstep(264.,275.,p.x))+smoothstep(361.,372.,p.x);
+   float skerry=length((p-vec2(329.8,120.))*vec2(.194,.366));
+   float shoal=max(headland,1.-smoothstep(1.,2.1,skerry));
+   float deepBay=mix(smoothstep(.45,5.,distanceToQuay),smoothstep(.08,2.7,coastDepth),shoal),skyLight=.17+.83*daylight;
+   vec3 coastalBody=mix(vec3(.023,.146,.148),vec3(.004,.052,.132),deepBay)*skyLight;
+   waterColour=mix(waterColour,coastalBody*(.79+.36*broad),.93);
+   float fringe=1.-smoothstep(.10,1.24,abs(coastDepth-(.26+.30*sin(.66*time62+p.x*.64+2.8*broad))));
+   waterColour+=vec3(.21,.30,.29)*fringe*shoal*smoothstep(.37,.68,exposure+.22*broad)*daylight;
+   float windLine=sin(pool.x*4.7+1.9*pool.y-1.17*time62+2.2*broad);
+   float cap=riverPackets(pool*vec2(.62,.83),flowTime*.50);
+   waterColour+=vec3(.043,.10,.13)*(smoothstep(.60,.96,cap)*(.25+.75*broad)+smoothstep(.84,.99,windLine)*.2)*waveDetail*riffle*daylight;`:''}
+   waterColour=mix(waterColour,sceneMirror,sceneMirrorWeight*${harborBasin?'.38':'1.'});
+   gl_FragColor.rgb=mix(waterColour,gl_FragColor.rgb,${harborBasin?'.11':coast?'.28':'.12'})+key62*.10*sunFlash;`:
    'gl_FragColor.rgb=waterColour+key62*(.12*sunFlash);'}
    }
    ${marker}`);
  };
  m.userData.paintedWater=basin?'fountain':ribbon?'millstream':o.userData.millrace?'miniature-millrace':coast?'coast':local?'pond':'travel';
- m.customProgramCacheKey=()=>key+'-valenne-surface-'+m.userData.paintedWater;m.needsUpdate=true;return m;
+ m.customProgramCacheKey=()=>key+'-valenne-surface-'+m.userData.paintedWater+(harborBasin?'-quay':'');m.needsUpdate=true;return m;
 };
 
 // The live world and the atlas share the detailed geometry. Keep the original

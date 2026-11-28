@@ -108,7 +108,14 @@ function roomFire29(x,z){
  masonryHearth163(g,{key:'hearth29',tint:forge?'#918f82':'#c4af92',forge,scale:1.43});
  const flame=environmentFire163(world,forge?'forge':'inn',x,.46,z+.09,forge?1.55:1);
  world.userData.roomFlame29=flame;world.userData.roomHearth29=V3(x,1.8,z+1.3);rooms29.flames++;
- obstacle(x,z,4.8,2.5,'hearth');roomPainting29(x,5,-8.89,3.7,1.8);
+ // The kit terminates at the last stone course. Keep the exposed
+ // shaft continuous up to the top plate of the cutaway wall.
+ const base=5.16,shoulder=5.91,roof=7.59,cap=roof+.35,cz=z-.72;
+ const bell=new THREE.CylinderGeometry(.98,forge?1.79:2.06,shoulder-base,4);bell.rotateY(Math.PI*.25);
+ const throat=mesh(bell,craftSurface('cutLimestone',forge?'#a8a598':'#c0b59e'),x,(shoulder+base)*.50,cz,world);throat.scale.z=.59;
+ roomPart66('Continuous chimney shaft',x,(shoulder+cap)*.50,cz,1.39,cap-shoulder+.04,.85,'wall',forge?'#aca89a':'#c3b69d');
+ (world.userData.flues??=[]).push({hearth:[x,z],flue:[x,cz],base,shoulder,roof,cap});
+ obstacle(x,z,4.8,2.5,'hearth');
 }
 function buildRoomFixtures29(spec,id){
  const inn=spec.type==='inn',shop=spec.type==='shop',archive=spec.type==='archives';
