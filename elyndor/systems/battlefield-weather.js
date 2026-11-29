@@ -411,7 +411,7 @@ const battleWeather=(()=>{
  }
  function update(fx){
   if(!fx){uniforms.fieldLight.value.w=0;windField.value.set(0,0,0,0);return;}
-  const still=quiet.matches||state.settings.motion===false,t=still?5:clock;
+  const still=quiet.matches||state.settings.motion===false,t=devFlightVisualTime(still?5:clock);
   const rain=fx.cave||fx.snow?0:weather.rain.value;
   const snow=fx.cave||fx.snow||fx.key==='woodland'?0:weather.snow.value;
   const cloud=fx.cave?0:weather.cloud.value;

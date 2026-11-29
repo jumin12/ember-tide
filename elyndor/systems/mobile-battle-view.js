@@ -47,7 +47,7 @@ function layoutMobileCombat69(){
  if(!active){phoneCombat69.manualHelp=false;phoneCombat69.key='';if(phoneCombat69.wasActive){phoneCombat69.wasActive=false;phoneCombat69.renderKey='';device33.key='';resizeNow33();}return;}
  phoneCombat69.wasActive=true;fitMobileRender69();
  document.documentElement.style.setProperty('--combat-party69',field.party+'px');document.documentElement.style.setProperty('--combat-dock69',field.dock+'px');
- const n=$('#combo');for(const[k,v]of Object.entries({left:'8px',right:'8px',top:'auto',bottom:(field.party+18)+'px',width:(innerWidth-16)+'px',transform:'none'}))n.style.setProperty(k,v,'important');
+ const n=$('#combo');for(const[k,v]of Object.entries({left:'8px',right:'8px',top:'auto',bottom:'calc(var(--measured-party-height65, '+(field.party+12)+'px) + 6px)',width:(innerWidth-16)+'px',transform:'none'}))n.style.setProperty(k,v,'important');
  for(const card of $$('#battle-party [data-character]'))card.toggleAttribute('data-current69',card.dataset.character===currentFighter());
 }
 const cameraMobileBefore69=updateCamera;
@@ -71,8 +71,8 @@ const barsMobileBefore69=updateEnemyBars27;
 updateEnemyBars27=function(...args){
  const r=barsMobileBefore69(...args);if(!mobileBattle69())return r;
  const nodes=[...$('#world-enemy-bars27').children].filter(n=>!n.hidden),field=mobileField69(),party=[player,...followers],bodies=battle.enemies.filter(e=>e.hp>0&&e.actor.mesh.visible).map(e=>fighterRect69(e.actor));
- const skillDock=$('#commands [data-bren-skill]')?$('#battle-command').getBoundingClientRect().top:Infinity;
- const dock=Math.min(innerHeight-field.dock,skillDock-7);
+ const command=$('#battle-command'),commandTop=command.checkVisibility()?command.getBoundingClientRect().top:Infinity;
+ const dock=Math.min(innerHeight-field.dock,$('#battle-party').getBoundingClientRect().top-7,commandTop-7);
  const width=nodes.length>2?Math.min(112,innerWidth*.205):Math.min(132,innerWidth*.31),rows=nodes.map(n=>{const e=battle.enemies[+n.dataset.enemy],a=e.actor,p=V3(a.x,heightAt(a.x,a.z)+.015,a.z).project(camera);return{n,enemy:+n.dataset.enemy,footX:(p.x*.5+.5)*innerWidth,footY:(.5-p.y*.5)*innerHeight,width,height:n.querySelector('.enemy-information65')?.textContent.trim()||n.querySelector('.enemy-information65 .combat-icon65')?66:44};});
  for(const q of rows){q.x=clamp(q.footX,q.width/2+5,innerWidth-q.width/2-5);q.y=q.footY+7;}
  const rectangle=q=>({left:q.x-q.width/2,right:q.x+q.width/2,top:q.y,bottom:q.y+q.height}),hit=(a,b)=>a.left<b.right+3&&a.right>b.left-3&&a.top<b.bottom+3&&a.bottom>b.top-3;

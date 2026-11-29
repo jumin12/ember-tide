@@ -848,19 +848,16 @@ const settlementViews={
  fern:[105.5122,74.5781,5.9,0.7062,28.0387,52.713,46.427],
  alder:[131.0762,-96.7318,4.4,3.8893,16.2172,80.4492,28.8178],
  harbor:[315.6434,63.1608,4.1591,-48.3302,36.7511,130.3793,22.0],
- depths:[107.1,24.4,2.55,-2.0,3.17,18.2,51],
- fernCanopyInn:[0,-2.0,.62,0,4.48,15.0,53],
- fernHollowSmithy:[0,-2.0,.62,0,4.48,15.0,53],
- fernHollowSupplies:[0,-2.0,.62,0,4.48,15.0,53],
  overworld:[33,15,1.4,43,66,102,43]
 };
 let scenicVisit=null;
 const scenicButton=document.createElement('button');
-scenicButton.type='button';scenicButton.hidden=true;scenicButton.style.display='none';scenicButton.title='Scenic view (V)';
+scenicButton.type='button';scenicButton.title='Scenic view (V)';
 scenicButton.setAttribute('aria-label','Scenic view');scenicButton.innerHTML='◉ <span>View</span><kbd>V</kbd>';
-document.querySelector('#hud .hud-actions').append(scenicButton);
+const scenicActions=document.querySelector('#hud .hud-actions');
+function indoorCameraLocked(){return !battle&&(activeScene?.kind==='interior'||currentScene()?.view==='dungeon');}
 function availableScenicView(){
- if(!player||!activeScene||battle||menu||dialogue||eventAction||gameLoading||transition||restoration||devConsole60.open)return null;
+ if(!player||!activeScene||indoorCameraLocked()||battle||menu||dialogue||eventAction||gameLoading||transition||restoration||devConsole60.open)return null;
  if(activeScene.kind==='overworld'){
   const p=POIS.brookstead.node;return Math.hypot(player.x-p[0],player.z-p[1])<115?'overworld':null;
  }
@@ -879,7 +876,8 @@ window.addEventListener('keydown',e=>{
 const walkingCameraBeforeScenicView=updateCamera;
 updateCamera=function(dt,instant=false){
  const available=availableScenicView();
- if(scenicButton.hidden===!!available){scenicButton.hidden=!available;scenicButton.style.display=available?'':'none';}
+ if(available&&!scenicButton.isConnected)scenicActions.append(scenicButton);
+ else if(!available)scenicButton.remove();
  if(scenicVisit&&(scenicVisit.world!==world||available!==scenicVisit.key||Math.hypot(player.x-scenicVisit.x,player.z-scenicVisit.z)>.09)){scenicVisit=null;instant=true;}
  const pressed=scenicVisit?'true':'false';if(scenicButton.getAttribute('aria-pressed')!==pressed)scenicButton.setAttribute('aria-pressed',pressed);
  if(!scenicVisit)return walkingCameraBeforeScenicView(dt,instant);
@@ -892,4 +890,14 @@ updateCamera=function(dt,instant=false){
  camera.updateProjectionMatrix();camera.updateMatrixWorld();
  post.material.uniforms.focus.value=camera.position.distanceTo(focusPoint);
  for(const a of actors)a.mesh.quaternion.copy(camera.quaternion);
+};
+const menuBeforeIndoorCamera=renderMenu;
+renderMenu=function(...args){
+ const result=menuBeforeIndoorCamera(...args),zoom=$('#setting-zoom');
+ if(zoom&&indoorCameraLocked()){
+  zoom.disabled=true;
+  const hint=zoom.parentElement.querySelector('small');
+  if(hint)hint.textContent='Camera distance is fixed indoors.';
+ }
+ return result;
 };

@@ -14,7 +14,7 @@ addContinuousTerrain=function(...args){const r=terrainBefore30(...args);for(cons
 const cameraBefore30=updateCamera;
 updateCamera=function(dt,instant=false){
  if(!player||battle||restoration||state.mode==='title'||activeScene?.kind!=='poi')return cameraBefore30(dt,instant);
- const zoom=state.settings.zoom??1,look=V3(player.x,heightAt(player.x,player.z)+1.25,player.z-4.4),offset=V3(2.1,11.2,25.1).multiplyScalar(zoom);
+ const zoom=indoorCameraLocked() ? .78 : (state.settings.zoom??1),look=V3(player.x,heightAt(player.x,player.z)+1.25,player.z-4.4),offset=V3(2.1,11.2,25.1).multiplyScalar(zoom);
  cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*7));camera.position.copy(cameraTarget).add(offset);camera.fov=35;camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=offset.length();
  const yaw=Math.atan2(offset.x,offset.z),pitch=Math.atan2(offset.y,Math.hypot(offset.x,offset.z));for(const a of actors){a.mesh.quaternion.setFromAxisAngle(axis24,yaw);a.mesh.scale.y=1/Math.max(.72,Math.cos(pitch));}sideCameraStats.angle=look30.cameraPitch=pitch*180/Math.PI;
 };

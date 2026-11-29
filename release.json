@@ -1,27 +1,39 @@
 {
-  "release": "elyndor-alpha-1.63-bren-combat-2026-11-28",
-  "version": "Alpha Version 1.63",
+  "release": "elyndor-alpha-1.64-valenne-camera-2026-11-29",
+  "version": "Alpha Version 1.64",
   "game": "The Last Light of Elyndor",
   "artifact": {
     "file": "index.html",
-    "bytes": 8408203,
-    "sha256": "f988401c5953d6b6d220949f56cda3364bad747668cfec3226a69fb1bfaf7acf",
+    "bytes": 8446807,
+    "sha256": "a2627bb83e2370402fa26686152acc32905270ea57ce08149f835dd7928f5dff",
     "offline": false,
     "delivery": "HTML and same-origin native runtime assets"
   },
   "githubHistory": {
     "firstCommit": "8a061609410b54af58775c8bbeaab15981a55acc",
     "firstDate": "2026-10-22",
-    "previousRelease": "38268719b91bb712d4b2f12e6b2fd24421686b57"
+    "previousRelease": "cae3b0c253ded2ed6afc3aeca000cb7e26b6f751"
   },
   "changes": [
-    "Bren has a rebuilt portrait, shield, and eight-direction walk and sprint. Each full-body pose keeps his clothing and equipment together. His portrait now fits beside the dialogue text.",
-    "Eight new Resolve skills cover offense, defense, interception, and healing. Radiant Pride adds party cover, a shield counter, and a cleansing shockwave. Shieldbreaker can set up Soren’s Iron Howl.",
-    "Oath Sweep traces low gold loops across the enemy line. Dawn Edge draws a high yellow hook. Riposte trails cobalt light. The shields, healing helix, and Radiant Pride’s roaring lion and violet impact use distinct colors and contact effects.",
-    "Straight Slash, Overhead Strike, and Uppercut Slash each have their own blade trail. The timing panel makes room for the sword and the effect during the attack.",
-    "The replay gallery pairs the previous and updated Bren gameplay for 18 moves and phases, with synchronized playback, frame-by-frame scrubbing, and half speed."
+    "Combat skills keep their names, icons, and costs aligned. One description panel follows the selected skill, and active effects appear above each party card with duration and stack counts.",
+    "Valenne’s riverbanks have chipped rocks and four distinct matte finishes. Granite has mineral grain, slate has layers, limestone has pits, and moss sits in irregular patches through the waterline.",
+    "Fern Hollow’s inn, smithy, and supplies shop default to the closer indoor view. Indoor zoom and the View toggle are disabled, and narrow screens give the party room to move.",
+    "God Mode starts in the current battle, point of interest, interior, or overworld. Flight is faster over Valenne, and exiting restores the scene’s camera and gameplay.",
+    "Play previews idle animation and ambient effects while gameplay stays paused. Pause holds the frame while you fly. Use P to switch between them and H to hide the flight controls. Housing badges and other floating prompts are hidden during flight."
   ],
   "releaseNotes": [
+    {
+      "version": "Alpha Version 1.64",
+      "title": "Valenne riverbanks, indoor cameras, and God Mode",
+      "date": "November 29, 2026",
+      "items": [
+        "Combat skills keep their names, icons, and costs aligned. One description panel follows the selected skill, and active effects appear above each party card with duration and stack counts.",
+        "Valenne’s riverbanks have chipped rocks and four distinct matte finishes. Granite has mineral grain, slate has layers, limestone has pits, and moss sits in irregular patches through the waterline.",
+        "Fern Hollow’s inn, smithy, and supplies shop default to the closer indoor view. Indoor zoom and the View toggle are disabled, and narrow screens give the party room to move.",
+        "God Mode starts in the current battle, point of interest, interior, or overworld. Flight is faster over Valenne, and exiting restores the scene’s camera and gameplay.",
+        "Play previews idle animation and ambient effects while gameplay stays paused. Pause holds the frame while you fly. Use P to switch between them and H to hide the flight controls. Housing badges and other floating prompts are hidden during flight."
+      ]
+    },
     {
       "version": "Alpha Version 1.63",
       "title": "Bren’s combat and movement rebuild",
@@ -1143,9 +1155,9 @@
     "spriteLighting": "Coherent party and NPC canopy reception outside combat; original art and sampling retained"
   },
   "previousPublishedRelease": {
-    "version": "Alpha Version 1.62",
-    "commit": "38268719b91bb712d4b2f12e6b2fd24421686b57",
-    "sha256": "82637b4cd767e020e5610550386f67145caf9df947bdbcd4c31530d9086501d5"
+    "version": "Alpha Version 1.63",
+    "commit": "cae3b0c253ded2ed6afc3aeca000cb7e26b6f751",
+    "sha256": "f988401c5953d6b6d220949f56cda3364bad747668cfec3226a69fb1bfaf7acf"
   },
   "housing": {
     "maximumOwnedHomes": 1,
@@ -1191,8 +1203,8 @@
     "allAbilityPreviews": true
   },
   "validation": {
-    "file": "elyndor/previews/release-v163/verification.json",
-    "sha256": "920d373885435afdcc3f632b4010dc20841eb1453a7f713a656b39316b8a4767",
+    "file": "elyndor/previews/release-v164/verification.json",
+    "sha256": "2a4cf6408acd22cdbd54157db5603a4b24545c6115f855219023d61d3dd367d1",
     "finalRelease": "PASS",
     "desktopAndPhone": true
   }

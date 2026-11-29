@@ -78,7 +78,17 @@ function activeStatuses65(entity,id=null){
  if(entity?.exposed>0)put('defenseDown',entity.exposed);if(entity?.braced)put('defenseUp',1);if(entity?.charged)put('attackUp',1);if(entity?.staggered)put('stun',1);
  return [...values.values()];
 }
-function statusRow65(entity,id=null){return '<div class="status-row65" aria-label="Active effects">'+activeStatuses65(entity,id).map(({key,turns,stacks})=>{const d=STATUS_TYPES65[key],text=d.name+(stacks?' · '+stacks+' of 5 stacks':turns!==null?' · '+turns+' turn'+(turns===1?'':'s'):'')+' · '+d.description;return '<span class="status-slot65" data-effect="'+key+'" tabindex="0" title="'+esc(text)+'" aria-label="'+esc(text)+'">'+icon65(key,id?22:typeof mobileBattle69==='function'&&mobileBattle69()?18:32,true)+(stacks||turns!==null?'<b>'+(stacks??turns)+'</b>':'')+'</span>';}).join('')+'</div>';}
+function statusRow65(entity,id=null){
+ const effects=activeStatuses65(entity,id);
+ if(id&&!effects.length)return '';
+ const row=id?'<div class="party-effects65" role="group" aria-label="'+esc(CAST[id].name+' active effects')+'">':'<div class="status-row65" aria-label="Active effects">';
+ return row+effects.map(({key,turns,stacks})=>{
+  const d=STATUS_TYPES65[key],label=d.name+(stacks?' · '+stacks+' of 5 stacks':turns!==null?' · '+turns+' turn'+(turns===1?'':'s'):''),tip=label+' · '+d.description;
+  const art=icon65(key,id?22:typeof mobileBattle69==='function'&&mobileBattle69()?18:32,true)+(stacks||turns!==null?'<b aria-hidden="true">'+(stacks??turns)+'</b>':'');
+  const attrs=' class="status-slot65" data-effect="'+key+'"';
+  return id?'<button type="button"'+attrs+' data-status-tip="'+esc(tip)+'" aria-label="'+esc(label)+'">'+art+'</button>':'<span'+attrs+' tabindex="0" title="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+art+'</span>';
+ }).join('')+'</div>';
+}
 function previewAbility65(button){
  const id=currentFighter();if(!battle||!id)return null;
  if(button?.dataset.skill!==undefined){const index=+button.dataset.skill,sk=CAST[id].skill[index];if(!sk)return null;return{type:skillType65(id,index),area:sk[3]==='ice'||state.characters[id].ascended&&id==='tavin'||id==='bren'&&brenSkillAt(index)?.target==='allEnemies',offensive:!['heal','ward','wardheal'].includes(sk[3]),id,index};}

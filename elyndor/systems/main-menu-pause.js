@@ -22,7 +22,7 @@ loadSlot=function(...args){const r=pauseLoadBefore70(...args);if(r)leaveMainPaus
 const pauseRenderMenuBefore70=renderMenu;
 renderMenu=function(...args){const r=pauseRenderMenuBefore70(...args);$('#return-title')?.remove();return r;};
 window.addEventListener('keydown',e=>{
- if($('#record-dialog19')||devConsole60.open||$('#combat-legend65'))return;
+ if(document.body.classList.contains('dev-flight-active')||$('#record-dialog19')||devConsole60.open||$('#combat-legend65'))return;
  if(e.key==='Escape'&&e.repeat&&(mainPause70.open||departureControlAvailable())){e.preventDefault();e.stopImmediatePropagation();return;}
  if(mainPause70.open&&menu?.tab==='main70'){
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(title19.tab==='saves'){title19.tab='news';renderTitlePanel19();$('#title-load19')?.focus();}else resumeMainPause70();return;}

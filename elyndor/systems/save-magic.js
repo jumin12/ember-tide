@@ -27,6 +27,6 @@ buildSaveRune66=function(o){
  world.userData.saveRune66??=[];world.userData.saveRune66.push({x:o.x,z:o.z,root,ground,motes:n,arcs:2,orbiting:true,light});return root;
 };
 const runeRenderBefore67=render;
-render=function(...args){const t=saveRune66.time.value=performance.now()*.001;for(const q of world?.userData.saveRune66??[])if(q.light){q.light.position.set(Math.cos(t*.44)*.55,1.0+Math.sin(t*.8)*.15,Math.sin(t*.44)*.55);q.light.intensity=3.2+Math.sin(t*1.3)*.35;}return runeRenderBefore67(...args);};
+render=function(...args){const t=saveRune66.time.value=devFlightVisualTime(performance.now()*.001,true);for(const q of world?.userData.saveRune66??[])if(q.light){q.light.position.set(Math.cos(t*.44)*.55,1.0+Math.sin(t*.8)*.15,Math.sin(t*.44)*.55);q.light.intensity=3.2+Math.sin(t*1.3)*.35;}return runeRenderBefore67(...args);};
 const roomSealBefore67=createSaveCircle;
 createSaveCircle=function(x,z,...args){const inn=activeScene?.kind==='interior'&&INTERIORS[activeScene.key]?.type==='inn',result=roomSealBefore67(inn?-6:x,inn?5.55:z,...args);if(inn){const rune=world.userData.saveRune66.at(-1);rune.root.scale.setScalar(.62);rune.root.userData.reservedFloorBay67=true;}return result;};

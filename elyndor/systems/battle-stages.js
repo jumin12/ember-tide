@@ -126,7 +126,7 @@ updateCutaways=function(...args){if(encounter53.active)return;return stageCutBef
 const stageRenderBefore53=render;
 render=function(...args){
  const q=encounter53;if(!q.active)return stageRenderBefore53(...args);
- maskExploration53();updateContacts39();weather.exterior.value=0;q.resources.material.uniforms.time.value=clock;q.resources.material.uniforms.screenAspect.value=innerWidth/innerHeight;
+ maskExploration53();updateContacts39();weather.exterior.value=0;q.resources.material.uniforms.time.value=devFlightVisualTime(clock);q.resources.material.uniforms.screenAspect.value=innerWidth/innerHeight;
  if(q.beginProgramWarmup){
   q.beginProgramWarmup=false;
   // Render hooks have now installed the cast, shoreline and stage effects.

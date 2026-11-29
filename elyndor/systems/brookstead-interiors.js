@@ -689,11 +689,17 @@ updateCamera=function(dt,instant=false){
  const chamber=wing&&wing.rooms.find(room=>Math.abs(chamberPoint.x-room.u)<wing.width*.5&&chamberPoint.z<=.65&&chamberPoint.z>=-wing.depth-.14);
  const inside=wing?(chamber?1-smooth(-1.65,.55,chamberPoint.z):0):woodland?1-smooth(-9,-2.5,player.z):0;
  if(woodland){
-  look.x=clamp(player.x*mix(follow,.91,inside),-8.6,8.6);
-  look.z=mix(-3.1+player.z*.26,player.z+.12,inside);
-  look.y=mix(2.34,1.78,inside);
+  let left=player.x,right=player.x;
+  if(narrow>0&&inside<1)for(const actor of followers){
+   if(!actor.mesh.visible||Math.hypot(actor.x-player.x,actor.z-player.z)>6)continue;
+   left=Math.min(left,actor.x);right=Math.max(right,actor.x);
+  }
+  const partyShift=((left+right)*.5-player.x)*narrow*(1-inside);
+  look.x=clamp(player.x*mix(follow,.91,inside)+partyShift,-8.6,8.6);
+  look.z=mix(-2+(player.z-5)*.55,player.z+.12,inside);
+  look.y=mix(.62,1.78,inside);
  }
- const offset=(woodland?V3(-.97*(1-inside),mix(4.80,1.62,inside),mix(21.65,4.45,inside)):V3(0,8.8,24)).multiplyScalar(woodland?mix(state.settings.zoom??1,1,inside):state.settings.zoom??1);
+ const offset=woodland?V3(0,mix(4.48,1.62,inside),mix(15,4.45,inside)):V3(0,7.6,21.2);
  if(woodland)look.z-=inside*1.07;
  const privateRoom=world.userData.privateBedroom;
  const behindWall=privateRoom&&player.z<privateRoom.front-.01&&player.z>-7.58;
@@ -708,7 +714,7 @@ updateCamera=function(dt,instant=false){
   const roomEye=V3(chamber.u,2.89,.42).applyMatrix4(wing.transform);
   offset.lerp(roomEye.sub(roomFocus),inside);look.lerp(roomFocus,inside);
  }
- cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*6));camera.position.copy(cameraTarget).add(offset);camera.fov=woodland?mix(36,chamber?68:52,inside):mix(34,66,bedroomView);camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=camera.position.distanceTo(cameraTarget);
+ cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*6));camera.position.copy(cameraTarget).add(offset);camera.fov=woodland?mix(mix(53,72,narrow),chamber?68:52,inside):mix(34,66,bedroomView);camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=camera.position.distanceTo(cameraTarget);
  for(const a of actors){a.mesh.quaternion.copy(camera.quaternion);a.shadow.visible=a.mesh.visible;}
 };
 const roomLightBefore66=updateLighting;

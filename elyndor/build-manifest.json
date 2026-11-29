@@ -334,7 +334,8 @@
       "systems/settlement-architecture.js",
       "systems/fern-environments.js",
       "systems/settlement-streets.js",
-      "systems/poi-local-shadows.js"
+      "systems/poi-local-shadows.js",
+      "systems/dev-god-mode.js"
     ]
   },
   "styles": [
@@ -398,7 +399,8 @@
     "systems/housing-portal-reveal.css",
     "systems/home-building-preview.css",
     "systems/combat-hud-polish.css",
-    "systems/bren-combat.css"
+    "systems/bren-combat.css",
+    "systems/dev-god-mode.css"
   ],
   "owners": {
     "runtime": [

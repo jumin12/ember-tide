@@ -81,33 +81,188 @@ function riverRock134(variant){
  }
  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();g.userData={geology62:true,river134:variant,closed:true};return sharedGeo[key]=g;
 }
+// The waterline alternates exposed bedrock, scattered water-worn stones and
+// open sand. Keep the separate arena/outcrop geometry used by riverRock134.
+function bankStoneGeometry(variant){
+ const key='valenne-bank-stone-'+variant;if(sharedGeo[key])return sharedGeo[key];
+ const kind=Math.floor(variant/3),r=seeded(161921+variant*619),pebble=kind===2;
+ const g=new THREE.SphereGeometry(1,pebble?12:18,pebble?8:13),p=g.attributes.position;
+ const phase=r()*TAU,lean=(r()-.5)*.38,planes=[];
+ for(let j=0;j<7;j++){
+  const a=phase+j*2.399+(r()-.5)*.45;
+  const y=j===0?.82:j===4?-.72:(r()-.5)*.92;
+  planes.push({normal:V3(Math.cos(a),y,Math.sin(a)).normalize(),depth:.67+r()*.28});
+ }
+ const bevel=kind===1?30:kind===0?22:10;
+ for(let i=0;i<p.count;i++){
+  const n=V3(p.getX(i),p.getY(i),p.getZ(i));
+  let sum=0;for(const {normal,depth} of planes)sum+=Math.pow(Math.max(0,n.dot(normal))/depth,bevel);
+  const radial=Math.min(1.10,Math.pow(sum||1,-1/bevel));
+  const x=n.x*radial,z=n.z*radial,y=n.y*radial;
+  const chip=Math.sin(x*9.7+y*6.6+phase)*Math.sin(z*8.5-y*4.6-phase);
+  const bedding=kind===1?.064*Math.sin(y*24+x*4+phase):0;
+  p.setXYZ(i,x*(1+chip*.061+bedding)+lean*y,y+chip*.053+x*(kind===1?.21:lean*.46),z*(1+chip*.071+bedding));
+ }
+ g.computeBoundingBox();
+ const {min,max}=g.boundingBox;
+ for(let i=0;i<p.count;i++)p.setY(i,(p.getY(i)-min.y)/(max.y-min.y));
+ g.computeVertexNormals();
+ const chipped=g.toNonIndexed(),soft=chipped.attributes.normal.clone(),normal=V3(),face=V3();
+ chipped.computeVertexNormals();
+ const planesNormal=chipped.attributes.normal,edgeWeight=kind===1?.49:kind===0?.36:.25;
+ for(let i=0;i<planesNormal.count;i++){
+  normal.fromBufferAttribute(soft,i).lerp(face.fromBufferAttribute(planesNormal,i),edgeWeight).normalize();
+  planesNormal.setXYZ(i,normal.x,normal.y,normal.z);
+ }
+ g.dispose();chipped.computeBoundingBox();chipped.computeBoundingSphere();
+ chipped.userData={geology62:true,closed:true,riverbankVariant:variant};return sharedGeo[key]=chipped;
+}
+const bankStoneSurfaces=[
+ 'rockGranite','rockMoss','rockLimestone',
+ 'rockSlate','rockLimestone','rockSlate',
+ 'rockGranite','rockLimestone','rockMoss'
+];
+const bankStoneArt={rockGranite:'granite',rockSlate:'slate',rockLimestone:'limestone',rockMoss:'moss'};
+const assetsBeforeBankStone=loadAssets;
+loadAssets=async function(...args){
+ const result=await assetsBeforeBankStone(...args);
+ await Promise.all(Object.values(bankStoneArt).flatMap(name=>{
+  const key='bankStone-'+name,base='elyndor/assets/traversal-river-stone/'+name;
+  assets.environment103.images[key]={url:base+'.webp',pbr:{normalRough:{gpu:base+'-normal.webp'}}};
+  return [texture103(key),texture103(key,'normalRough')];
+ }));
+ return result;
+};
+function bankStoneMaterial(surface){
+ const original=detailedStone105(surface),material=original.clone(),compile=original.onBeforeCompile;
+ const key='bankStone-'+bankStoneArt[surface],slate=surface==='rockSlate',limestone=surface==='rockLimestone';
+ material.map=envPbr103.maps.get(key+':albedo');material.roughness=1;material.metalness=0;material.envMap=null;
+ material.userData.bankMatte=true;
+ material.name='Valenne riverbank '+surface;
+ material.onBeforeCompile=function(shader,...args){
+  compile.call(this,shader,...args);
+  shader.uniforms.stoneNR105.value=envPbr103.maps.get(key+':normalRough');
+  if(shader.uniforms.wetResponse25)shader.uniforms.wetResponse25.value=.24;
+  shader.vertexShader='varying float bankHeight;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\nbankHeight=position.y;')
+   .replace('max(1.12,stoneSize105*.48)',slate?'max(.55,stoneSize105*.26)':limestone?'max(.67,stoneSize105*.35)':'max(.79,stoneSize105*.43)');
+  shader.fragmentShader='varying float bankHeight;\n'+shader.fragmentShader
+   .replace('detail.xy*.32','detail.xy*.85')
+   .replace('diffuseColor.rgb*=stoneArt105*mix(.96,1.04,stoneSeed105);',`$&\n    diffuseColor.rgb*=mix(vec3(.69,.73,.70),vec3(1.),smoothstep(.04,.55,bankHeight));`)
+   .replace('#include <lights_physical_fragment>','roughnessFactor=clamp(roughnessFactor,.94,1.);\n#include <lights_physical_fragment>')
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directSpecular=vec3(0.);reflectedLight.indirectSpecular=vec3(0.);');
+ };
+ material.customProgramCacheKey=()=>original.customProgramCacheKey()+'-valenne-riverbank-matte';
+ return material;
+}
+function bankRockClearance(x,z,radius){
+ if(macroRoadInfo15(x,z).d<Math.max(4.45,3.7+radius))return false;
+ if(spans38.some(b=>{const p=bridgeLocal15(b,x,z);return Math.abs(p.u)<b.length*.5+2.6+radius&&Math.abs(p.v)<b.width*.5+1+radius;}))return false;
+ const race=raceSample(x,z);
+ return !race||race.d>=race.w+radius;
+}
+function bankRockContact(shade,x,z,rx,rz,heading,phase){
+ // A terrain-conforming contact shadow is local to the dry bank and remains
+ // readable even when this part of the overworld is outside the shadow map.
+ const steps=10,c=Math.cos(heading),s=Math.sin(heading);
+ const rings=[[],[]];
+ for(let j=0;j<steps;j++){
+  const a=j*TAU/steps,ripple=1+.09*Math.sin(a*3+phase);
+  for(let ring=0;ring<2;ring++){
+   const extent=(ring?1.30:.60)*ripple,u=Math.cos(a)*rx*extent,v=Math.sin(a)*rz*extent;
+   const xx=x+c*u+s*v,zz=z-s*u+c*v;
+   rings[ring].push([xx,macroGround(xx,zz)+.035,zz,ring||traversalWet(xx,zz)?0:.22]);
+  }
+ }
+ for(let j=0;j<steps;j++){
+  const k=(j+1)%steps;
+  for(const [xx,yy,zz,alpha] of [rings[0][j],rings[1][j],rings[0][k],rings[0][k],rings[1][j],rings[1][k]]){
+   shade.positions.push(xx,yy,zz);shade.colors.push(.064,.079,.067,alpha);
+  }
+ }
+}
+
 dressRiverbanks103=function(){
  if(activeScene.kind!=='overworld'||world.userData.bankDressing103)return;
- const edges=[...new Set([...traversalShoreCells.values()].flat())],rng=seeded(134887),bins=new Map(),occupied=new Set();let count=0;
- for(const e of edges){const length=Math.sqrt(e.length2);if(length<.5)continue;const steps=Math.max(1,Math.ceil(length/2.6));
+ const edges=new Set([...traversalShoreCells.values()].flat()),r=seeded(134887);
+ const bins=new Map(),contacts=new Map(),occupied=new Set(),anchors=new Map();
+ const forms={boulder:0,shelf:0,cobble:0};
+ const cell=(x,z,size)=>Math.floor(x/size)+','+Math.floor(z/size);
+ const rotation=new THREE.Quaternion(),angle=new THREE.Euler(0,0,0,'YXZ');
+ const palette=[[.85,.81,.74],[.96,.85,.74],[.70,.76,.75],[1,.95,.88]];
+ const place=(x,z,kind,width,height,depth,heading)=>{
+  const id=cell(x,z,.58),footprint=Math.max(width,depth)*.89;
+  if(occupied.has(id)||!bankRockClearance(x,z,footprint)||traversalShoreDistance(x,z)>4.5)return false;
+  const ground=macroGround(x,z),water=traversalWaterHeight(x,z);
+  if(!Number.isFinite(ground)||ground-water>2.4||ground+height*.68<water+.04)return false;
+  const variant=kind*3+Math.floor(r()*3),tile=cell(x,z,128),key=tile+','+variant;
+  if(!bins.has(key))bins.set(key,{geometry:bankStoneGeometry(variant),rows:[]});
+  const wet=traversalWet(x,z),burial=height*(kind===1?.36:.27);
+  const pose=new THREE.Matrix4().compose(V3(x,ground-burial,z),rotation.setFromEuler(angle.set((r()-.5)*.27,heading,(r()-.5)*.23)),V3(width,height,depth));
+  const tint=palette[Math.floor(r()*palette.length)],light=.94+r()*.10;
+  bins.get(key).rows.push({pose,color:new THREE.Color().setRGB(tint[0]*light,tint[1]*light,tint[2]*light)});
+  occupied.add(id);forms[['boulder','shelf','cobble'][kind]]++;
+  if(kind!==2&&!wet){
+   if(!contacts.has(tile))contacts.set(tile,{positions:[],colors:[]});
+   bankRockContact(contacts.get(tile),x,z,width*.80,depth*.79,heading,r()*TAU);
+  }
+  return true;
+ };
+ for(const e of edges){
+  const length=Math.sqrt(e.length2);if(length<.5)continue;
+  const ux=e.dx/length,uz=e.dz/length,steps=Math.ceil(length/2.85);
   for(let i=0;i<steps;i++){
-   const t=(i+.1+rng()*.8)/steps,x=mix(e.x,e.xx,t),z=mix(e.z,e.zz,t),cluster=Math.sin(x*.087+Math.sin(z*.071));if(cluster<-.3&&rng()<.35)continue;
-   const side=traversalWet(x+e.dz/length*1.5,z-e.dx/length*1.5)?-1:1;
-   for(let j=0,n=1+Math.floor(rng()*3);j<n;j++){
-    const offset=.35+rng()*1.3,xx=x+e.dz/length*side*offset+(rng()-.5)*2.2,zz=z-e.dx/length*side*offset+(rng()-.5)*2.2,k=Math.round(xx*1.2)+','+Math.round(zz*1.2);
-    if(occupied.has(k)||macroRoadInfo15(xx,zz).d<5||spans38.some(b=>{const q=bridgeLocal15(b,xx,zz);return Math.abs(q.u)<b.length/2+4&&Math.abs(q.v)<b.width/2+1.2;}))continue;
-    const y=macroGround(xx,zz),water=traversalWaterHeight(xx,zz);if(!Number.isFinite(y)||Math.abs(y-water)>2.6)continue;
-    const variant=Math.floor(rng()*24),s=(j? .33+rng()*.52:.55+rng()*1.1),sy=s*(.48+rng()*.48),geometry=riverRock134(variant),key=Math.floor(xx/128)+','+Math.floor(zz/128)+','+(variant%8),material=rockMaterial62(variant%7===0?3:0);
-    // Eight silhouettes per culling cell; seed/scale/rotation break repetition
-    // without multiplying draw calls by the total number of shoreline rocks.
-    if(!bins.has(key))bins.set(key,{geometry,material,rows:[]});
-    const m=new THREE.Matrix4().compose(V3(xx,y-.12*sy,zz),new THREE.Quaternion().setFromEuler(new THREE.Euler((rng()-.5)*.14,rng()*TAU,(rng()-.5)*.14)),V3(s,sy,s*(.65+rng()*.65)));
-    occupied.add(k);
-    const channel=raceSample(xx,zz);
-    if(channel&&channel.d<channel.w+s*.84)continue;
-    bins.get(key).rows.push(m);count++;
+   const t=(i+.16+r()*.68)/steps,x=e.x+e.dx*t,z=e.z+e.dz*t;
+   const bed=.57*Math.sin(x*.089+z*.047+1.7*Math.sin(z*.068))+.43*Math.cos(z*.151-x*.041);
+   if(bed<-.38&&r()<.83)continue;
+   const face=traversalWet(x+uz*.85,z-ux*.85)?-1:1,nx=uz*face,nz=-ux*face;
+   const edgeTilt=Math.atan2(-uz,ux),gx=Math.floor(x/8),gz=Math.floor(z/8);
+   const adjacent=[];for(let ax=gx-1;ax<=gx+1;ax++)for(let az=gz-1;az<=gz+1;az++)adjacent.push(...(anchors.get(ax+','+az)??[]));
+   const spaced=adjacent.every(([ax,az,separation])=>Math.hypot(ax-x,az-z)>separation);
+   if(spaced&&r()<.71+bed*.19){
+    const kind=r()<.73?0:1,offset=.24+r()*1.65;
+    const size=kind===0?1.24+r()*1.78:1.63+r()*1.67;
+    const height=size*(kind===0?.60+r()*.29:.30+r()*.21),depth=size*(kind===0?.66+r()*.38:.42+r()*.26);
+    const heading=edgeTilt+(r()-.5)*(kind===0?2.8:.60);
+    if(place(x+nx*offset,z+nz*offset,kind,size,height,depth,heading)){
+     const key=gx+','+gz;if(!anchors.has(key))anchors.set(key,[]);
+     anchors.get(key).push([x,z,1.9+size*.66+r()*1.85]);
+     for(let j=0;j<(bed>.09?3:2);j++){
+      const along=(j%2===0?1:-1)*size*(.58+r()*.70),inland=.30+r()*1.65;
+      const stone=.47+r()*1.04;
+      place(x+ux*along+nx*inland,z+uz*along+nz*inland,2,stone,stone*(.68+r()*.27),stone*(.70+r()*.39),r()*TAU);
+     }
+    }
+   }
+   if(r()<.63+bed*.23){
+    const amount=bed>.38?3+Math.floor(r()*3):1+Math.floor(r()*3);
+    for(let j=0;j<amount;j++){
+     const along=(r()-.5)*5.5,inland=(r()-.27)*(bed>.38?4.3:3.1);
+     const size=.30+Math.pow(r(),1.3)*1.02;
+     place(x+ux*along+nx*inland,z+uz*along+nz*inland,2,size,size*(.56+r()*.47),size*(.65+r()*.43),r()*TAU);
+    }
    }
   }
  }
- for(const {geometry,material,rows}of bins.values()){
-  const mesh=new THREE.InstancedMesh(geometry,material,rows.length);rows.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.name='Irregular riverbank stone clusters';mesh.receiveShadow=true;mesh.userData={geology62:true,bankDressing103:true,river134:true};mesh.computeBoundingBox();mesh.computeBoundingSphere();world.add(mesh);
+ const materials=new Map();
+ for(const {geometry,rows} of bins.values()){
+  const surface=bankStoneSurfaces[geometry.userData.riverbankVariant];
+  if(!materials.has(surface))materials.set(surface,bankStoneMaterial(surface));
+  const material=materials.get(surface);
+  const mesh=new THREE.InstancedMesh(geometry,material,rows.length);
+  rows.forEach(({pose,color},i)=>{mesh.setMatrixAt(i,pose);mesh.setColorAt(i,color);});
+  mesh.name='Valenne riverbank '+surface;mesh.receiveShadow=true;
+  mesh.userData={geology62:true,bankDressing103:true,river134:true,surface};
+  mesh.computeBoundingBox();mesh.computeBoundingSphere();world.add(mesh);
  }
- world.userData.bankDressing103={rocks:count,batches:bins.size,authoredShore:true,varied134:true};
+ const shadeMaterial=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ for(const {positions,colors} of contacts.values()){
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+  const shade=new THREE.Mesh(geometry,shadeMaterial);shade.name='Valenne riverbank rock contact';world.add(shade);
+ }
+ const rocks=forms.boulder+forms.shelf+forms.cobble;
+ world.userData.bankDressing103={rocks,batches:bins.size,authoredShore:true,varied134:true,forms,contactTiles:contacts.size};
 };
 const finishRocksBefore134=finishWorld102;
 finishWorld102=function(...args){

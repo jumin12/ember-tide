@@ -186,7 +186,7 @@ buildJourneyInterior=function(id,spawn){
 const cameraBefore29=updateCamera;
 updateCamera=function(dt,instant=false){
  if(activeScene?.kind!=='interior'||battle||restoration||!player)return cameraBefore29(dt,instant);
- const narrow=clamp((1.4-camera.aspect)/.6,0,1),look=V3(clamp(player.x*mix(.28,1,narrow),-mix(2,8.5,narrow),mix(2,8.5,narrow)),1.55,clamp(-3+player.z*.3,-4.2,-.5)),offset=V3(0,10.8,23.2).multiplyScalar(state.settings.zoom??1);
+ const narrow=clamp((1.4-camera.aspect)/.6,0,1),look=V3(clamp(player.x*mix(.28,1,narrow),-mix(2,8.5,narrow),mix(2,8.5,narrow)),1.55,clamp(-3+player.z*.3,-4.2,-.5)),offset=V3(0,9.5,20.8);
  cameraTarget.lerp(look,instant?1:1-Math.exp(-dt*6));camera.position.copy(cameraTarget).add(offset);camera.fov=38;camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();focusPoint.copy(cameraTarget);post.material.uniforms.focus.value=camera.position.distanceTo(cameraTarget);
  for(const a of actors){a.mesh.quaternion.copy(camera.quaternion);a.shadow.visible=a.mesh.visible;}sideCameraStats.angle=Math.atan2(offset.y,offset.z)*180/Math.PI;
 };

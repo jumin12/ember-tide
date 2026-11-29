@@ -193,5 +193,5 @@ function stageCameraClear59(p,cast){
 const depthActivateBefore59=activateStage53;activateStage53=function(...args){clearStageDepth59();return depthActivateBefore59(...args);};
 const depthDeactivateBefore59=deactivateStage53;deactivateStage53=function(...args){clearStageDepth59();return depthDeactivateBefore59(...args);};
 const depthCameraBefore59=updateCamera;updateCamera=function(...args){const r=depthCameraBefore59(...args);if(encounter53.active&&battle)buildStageScenery59();return r;};
-const depthRenderBefore59=render;render=function(...args){stageDepth59.time.value=clock;return depthRenderBefore59(...args);};
+const depthRenderBefore59=render;render=function(...args){stageDepth59.time.value=devFlightVisualTime(clock);return depthRenderBefore59(...args);};
 const depthBootBefore59=boot;boot=async function(...args){const r=await depthBootBefore59(...args),before=window.render_game_to_text;window.render_game_to_text=()=>{const data=JSON.parse(before());data.battleScenery={active:!!stageDepth59.group,stage:stageDepth59.stage,worldSpace:true,details:stageDepth59.summary,stats:{...stageDepth59.stats}};return JSON.stringify(data);};return r;};

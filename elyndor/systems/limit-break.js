@@ -2,8 +2,8 @@
 // belong to the encounter, and disappear with its turn queue.
 const LIMIT_BREAK_MAX = 5;
 const LIMIT_BREAK_ABILITIES = {
-  bren: {name:'Radiant Pride'},
-  soren: {name:'Wolf Ascendant', activate:activateWolfAscendant}
+  bren: {name:'Radiant Pride', description:'Cover all allies until Bren’s next turn and counter intercepted attacks. Then cleanse all allies.'},
+  soren: {name:'Wolf Ascendant', description:'Strike and mark all enemies. Increase allies’ turn speed for two rounds.', activate:activateWolfAscendant}
 };
 
 function limitTurnKey(id) {

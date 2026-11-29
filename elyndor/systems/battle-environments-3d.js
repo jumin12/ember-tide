@@ -250,6 +250,6 @@ buildStageScenery59=buildArena88;
 const arenaClearBefore88=clearStageDepth59;
 clearStageDepth59=function(...args){const b=arena88.current;if(b){for(const t of b.ownedTextures)t.dispose();arena88.disposed++;arena88.current=null;}arena88.motion=[];return arenaClearBefore88(...args);};
 const arenaRenderBefore88=render;
-render=function(...args){for(const m of arena88.motion)if(m.type==='rotor')m.object.rotation.z=clock*.18;return arenaRenderBefore88(...args);};
+render=function(...args){for(const m of arena88.motion)if(m.type==='rotor')m.object.rotation.z=devFlightVisualTime(clock)*.18;return arenaRenderBefore88(...args);};
 const arenaBootBefore88=boot;
 boot=async function(...args){const r=await arenaBootBefore88(...args),before=window.render_game_to_text;window.render_game_to_text=()=>{const s=JSON.parse(before());s.physicalArena88=encounter53.active?stageDepth59.summary:null;return JSON.stringify(s);};return r;};

@@ -231,7 +231,7 @@ finishTurn=function(...args){
 
 function brenSkillMarkup(skill,index) {
   const reason=brenSkillUnavailable(skill),conditional=skill.key==='riposte'?' on hit':'';
-  return `<button data-bren-skill="${skill.key}" data-skill="${index}" ${reason?'disabled':''}><span class="command-label65">${skill.name}</span><small title="${esc(reason||skill.description)}">${skill.required} required · ${skill.spent} spent · ${skill.gained?'+':''}${skill.gained} gained${conditional}${reason?'<br>'+esc(reason):''}</small></button>`;
+  return `<button data-bren-skill="${skill.key}" data-skill="${index}" ${reason?'disabled':''}><span class="command-label65">${skill.name}</span><small>${skill.required} required · ${skill.spent} spent · ${skill.gained?'+':''}${skill.gained} gained${conditional}${reason?'<br>'+esc(reason):''}</small></button>`;
 }
 const actionBeforeBrenSkills=battleAction;
 battleAction=function(type,index=0){

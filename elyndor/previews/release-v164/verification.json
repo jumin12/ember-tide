@@ -1,0 +1,20 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8446807,
+    "sha256": "a2627bb83e2370402fa26686152acc32905270ea57ce08149f835dd7928f5dff",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "base": "cae3b0c253ded2ed6afc3aeca000cb7e26b6f751",
+  "browsers": {
+    "desktop": "PASS",
+    "phone": "PASS"
+  },
+  "checks": {
+    "combat rules": "PASS",
+    "legacy save import, export, and round-trip": "PASS",
+    "God Mode idle playback and restoration": "PASS",
+    "staged source and runtime assets": "PASS"
+  }
+}

@@ -202,7 +202,7 @@ updateCamera=function(dt,instant=false,...a){
  let left=0,bottom=0;if(decor){const panel=homeDecor139.root?.querySelector('.home-collection139')?.getBoundingClientRect(),bar=homeDecor139.root?.querySelector('.home-place-toolbar139')?.getBoundingClientRect();if(portrait)bottom=innerHeight-(panel?.top??innerHeight*.52);else{left=(panel?.right??290)+12;bottom=(bar?.height??88)+24;}}
  const availW=Math.max(160,innerWidth-left),availH=Math.max(150,innerHeight-bottom),tan=Math.tan(fov*Math.PI/360);
  const distance=inside?Math.max((l.w+4)/(2*tan*aspect*availW/innerWidth),(l.d*.65+7)/(2*tan*availH/innerHeight)):Math.max(48,34/(2*tan*aspect));
- const offset=walk?V3(0,8.8,24).multiplyScalar(state.settings.zoom??1):V3(inside?.14:.20,.76,1).normalize().multiplyScalar(distance);
+ const offset=walk?V3(0,7.6,21.2):V3(inside?.14:.20,.76,1).normalize().multiplyScalar(distance);
  const position=target.clone().add(offset),old=world.userData.homeCamera139;
  const v=old??{position:position.clone(),target:target.clone(),fov,left,bottom};
  const t=instant||!inside?1:1-Math.exp(-(dt??1/60)*8.5);

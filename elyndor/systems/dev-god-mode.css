@@ -1,0 +1,63 @@
+.dev-flight-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-self: start;
+  margin: 4px 0 6px;
+}
+.dev-flight-options button {
+  padding: 5px 12px;
+}
+#dev-console60 .dev-flight-options button[aria-pressed="true"]:enabled { border-color: #f4d490; color: #fff3d6; background: #5c4a2a; }
+#dev-console60 .dev-flight-options button:disabled { color: #bac1c3; background: #243139; border-color: #7f8b90; cursor: default; }
+.dev-mobile62 .dev-flight-options { grid-column: 1 / -1; }
+.dev-mobile62 .dev-flight-options button { min-height: 44px; }
+body.dev-flight-active :is(#hud, #battle-hud, #world-enemy-bars27, #battle-stage53, #combat-target-label,
+  #combat-target-arrow, #battle-results, #float-layer, #dialogue, #letterbox, #phone-battle-help69,
+  #phone-combat-help69, #combat-legend65, #discovery65, #party-effect-tip65, #battle-teacher18, #journey-guide) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+body.dev-flight-active #touch-controls33,
+body.dev-flight-active #world-landmarks44,
+body.dev-flight-active :is(.poi-travel-prompt, .home-keeper-icon139, #home-customize139, #quest-heads64,
+  #mentor-world-arrow17, #overworld-compass, #chatter-layer),
+body.dev-flight-ui-hidden #dev-flight-controls,
+body.dev-flight-ui-hidden #dev-console60 .dev-badge60,
+body.dev-flight-ui-hidden #toast { display: none !important; }
+body.dev-flight-active #world { touch-action: none; }
+#dev-flight-controls {
+  position: fixed;
+  z-index: 110;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding: 9px 12px;
+  border: 1px solid #937b52;
+  border-radius: 5px;
+  background: #0b1c27eb;
+  color: #f6e8c8;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+.dev-flight-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; }
+.dev-flight-playback { display: flex; gap: 4px; }
+#dev-flight-controls button {
+  padding: 5px 9px;
+  border: 1px solid #a58b59;
+  border-radius: 3px;
+  background: #203544;
+  color: #fff2cf;
+  font: inherit;
+  touch-action: manipulation;
+}
+#dev-flight-controls button:active { background: #695131; }
+#dev-flight-controls button[aria-pressed="true"] { background: #5c4a2a; border-color: #f4d490; }
+#dev-flight-controls p { margin: 7px 0 0; }
+.dev-flight-mobile, .dev-flight-pad { display: none; }
+@media (pointer: coarse) {
+  #dev-flight-controls { right: max(12px, env(safe-area-inset-right)); }
+  .dev-flight-desktop { display: none; }
+  .dev-flight-mobile { display: block; }
+  .dev-flight-pad { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  #dev-flight-controls button { min-height: 44px; }
+  .dev-flight-pad button { min-width: 42px; touch-action: none; }
+}

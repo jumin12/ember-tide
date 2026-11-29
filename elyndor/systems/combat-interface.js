@@ -45,26 +45,82 @@ const BATTLE_COMMAND_ART={
  ascend:'<path d="m12 2.8 9.2 9.2-9.2 9.2L2.8 12 12 2.8Zm0 6.1 3.1 3.1-3.1 3.1L8.9 12 12 8.9Z" stroke="currentColor" stroke-width="1.75"/>',
  flee:'<circle cx="17.5" cy="4.1" r="2.1" fill="currentColor"/><path d="m5.5 9.4 4.1-1.8 3.1 1.8 3.3 3.1 4.2-1.1M12.7 9.4l-3.5 6 4.7 2.2-1.7 3.6m-3-5.8-3.4 3.3-3.5-1.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>'
 };
+const partyRoster65=$('#battle-party');
+let partyEffectTip65,partyEffectAnchor65;
+function hidePartyEffect65(){
+ partyEffectAnchor65?.removeAttribute('aria-describedby');
+ partyEffectAnchor65=null;
+ if(partyEffectTip65)partyEffectTip65.hidden=true;
+}
+function showPartyEffect65(anchor){
+ if(partyEffectAnchor65===anchor)return;
+ hidePartyEffect65();
+ if(!partyEffectTip65){
+  partyEffectTip65=document.createElement('div');partyEffectTip65.id='party-effect-tip65';
+  partyEffectTip65.setAttribute('role','tooltip');$('#battle-hud').append(partyEffectTip65);
+ }
+ partyEffectAnchor65=anchor;partyEffectTip65.textContent=anchor.dataset.statusTip;partyEffectTip65.hidden=false;
+ anchor.setAttribute('aria-describedby',partyEffectTip65.id);
+ const rect=anchor.getBoundingClientRect(),tip=partyEffectTip65.getBoundingClientRect();
+ partyEffectTip65.style.left=clamp((rect.left+rect.right-tip.width)/2,6,Math.max(6,innerWidth-tip.width-6))+'px';
+ partyEffectTip65.style.top=(rect.top>=tip.height+12?rect.top-tip.height-6:rect.bottom+6)+'px';
+}
+for(const event of ['pointerover','focusin','click'])partyRoster65.addEventListener(event,e=>{
+ const anchor=e.target.closest('[data-status-tip]');if(anchor)showPartyEffect65(anchor);
+});
+for(const event of ['pointerout','focusout'])partyRoster65.addEventListener(event,e=>{
+ const anchor=partyEffectAnchor65;if(anchor?.contains(e.target)&&!anchor.contains(e.relatedTarget)&&!(event==='pointerout'&&document.activeElement===anchor))hidePartyEffect65();
+});
+document.addEventListener('pointerdown',e=>{if(partyEffectAnchor65&&!e.target.closest('[data-status-tip]'))hidePartyEffect65();},true);
+partyRoster65.addEventListener('keydown',e=>{if(e.key==='Escape'&&partyEffectAnchor65){hidePartyEffect65();e.stopPropagation();}});
+window.addEventListener('resize',hidePartyEffect65);
+new ResizeObserver(()=>{
+ const hud=$('#battle-hud');
+ if(document.body.classList.contains('mobile-combat69')&&partyRoster65.querySelector('.party-effects65')){
+  hud.style.setProperty('--measured-party-height65',Math.ceil(partyRoster65.getBoundingClientRect().height)+'px');
+ }else hud.style.removeProperty('--measured-party-height65');
+}).observe(partyRoster65);
 const partyEffectsBefore65=updatePartyCards36;
 updatePartyCards36=function(id,...args){
  const node=$('#'+id);if(battle&&id==='battle-party'){
   const signature=JSON.stringify(state.members.map(k=>[state.characters[k].limitBreak,activeStatuses65(state.characters[k],k)]));
   if(node.dataset.effects65!==signature){node.dataset.effects65=signature;delete node.dataset.cards36;}
  }
- return partyEffectsBefore65(id,...args);
+ const result=partyEffectsBefore65(id,...args);
+ if(battle&&id==='battle-party'){
+  if(partyEffectAnchor65&&!partyEffectAnchor65.isConnected)hidePartyEffect65();
+  for(const button of node.querySelectorAll(':scope > .party-card65')){
+   const member=button.dataset.character;
+   const wrap=document.createElement('div');wrap.className='party-card-wrap65';
+   wrap.innerHTML=statusRow65(state.characters[member],member);
+   button.replaceWith(wrap);wrap.append(button);
+  }
+ }
+ return result;
 };
 const battleCardBefore65=card;
 card=function(id,...args){
  if(!battle)return battleCardBefore65(id,...args);
  const c=state.characters[id],s=stats(id),a=CAST[id];
- return '<button class="party-card party-card65" data-ally="'+state.members.indexOf(id)+'" data-character="'+id+'" aria-label="'+a.name+' · HP '+c.hp+' of '+s.hp+' · MP '+c.mp+' of '+s.mp+' / Limit Break '+(c.limitBreak??0)+' of 5"><img src="'+face26(id)+'" alt=""><div><header><b>'+a.name+'</b><small>Lv '+c.level+'</small></header><label>HP <span>'+c.hp+' / '+s.hp+'</span></label><i class="stat-bar65"><em style="width:'+clamp(c.hp/s.hp*100,0,100)+'%"></em></i><label>MP <span>'+c.mp+' / '+s.mp+'</span></label><i class="stat-bar65 mp65"><em style="width:'+clamp(c.mp/s.mp*100,0,100)+'%"></em></i><label class="ascension-label65">Ascension <span>'+(c.ascended?'Active':c.charge+'%')+'</span></label><i class="stat-bar65 ascension65"><em style="width:'+(c.ascended?100:c.charge)+'%"></em></i></div>'+limitMeter(id)+statusRow65(c,id)+'</button>';
+ return '<button class="party-card party-card65" data-ally="'+state.members.indexOf(id)+'" data-character="'+id+'" aria-label="'+a.name+' · HP '+c.hp+' of '+s.hp+' · MP '+c.mp+' of '+s.mp+' / Limit Break '+(c.limitBreak??0)+' of 5"><img src="'+face26(id)+'" alt=""><div><header><b>'+a.name+'</b><small>Lv '+c.level+'</small></header><label>HP <span>'+c.hp+' / '+s.hp+'</span></label><i class="stat-bar65"><em style="width:'+clamp(c.hp/s.hp*100,0,100)+'%"></em></i><label>MP <span>'+c.mp+' / '+s.mp+'</span></label><i class="stat-bar65 mp65"><em style="width:'+clamp(c.mp/s.mp*100,0,100)+'%"></em></i><label class="ascension-label65">Ascension <span>'+(c.ascended?'Active':c.charge+'%')+'</span></label><i class="stat-bar65 ascension65"><em style="width:'+(c.ascended?100:c.charge)+'%"></em></i></div>'+limitMeter(id)+'</button>';
 };
 function updateAbilityHelp65(button){
  const box=$('#ability-help65');if(!box||!battle)return;const p=previewAbility65(button),id=currentFighter();
  let text='Choose a command. Experiment with ability types to discover enemy weaknesses.';
- if(p?.index!==undefined)text=CAST[id].skill[p.index][1];else if(button?.dataset.action==='attack')text='Strike when the rings meet in gold. The first hit starts bullet time; the final impact restores speed.';else if(button?.dataset.battleItem)text=ITEMS[button.dataset.battleItem]?.desc??text;
+ if(p?.index!==undefined)text=CAST[id].skill[p.index][1];else if(button?.dataset.action==='limit')text=LIMIT_BREAK_ABILITIES[id]?.description??text;else if(button?.dataset.action==='attack')text='Strike when the rings meet in gold. The first hit starts bullet time; the final impact restores speed.';else if(button?.dataset.battleItem)text=ITEMS[button.dataset.battleItem]?.desc??text;
  const key=(p?.type??'')+'|'+text;
  if(box.dataset.help65!==key){box.dataset.help65=key;box.innerHTML=(p?.type?icon65(p.type,20)+'<b>'+p.type+'</b> ':'')+'<span>'+esc(text)+'</span>';}
+}
+function decorateSkillName65(button,id,type){
+ const label=button.querySelector('.command-label65');
+ if(!label||label.closest('.skill-name65'))return;
+ const group=document.createElement('span');group.className='skill-name65';
+ label.replaceWith(group);
+ const limitArt={bren:'radiantPride',soren:'wolfAscendant'};
+ const art=button.dataset.brenSkill??(button.dataset.action==='limit'?limitArt[id]:id==='soren'&&Number(button.dataset.skill)===SOREN_IRON_HOWL?'ironHowl':null);
+ if(art)group.innerHTML='<img class="skill-art65" src="elyndor/assets/combat-skill-icons/'+art+'.webp" alt="">';
+ else if(type)group.innerHTML=icon65(type,22);
+ group.append(label);
 }
 function decorateCommands65(){
  if(!battle)return;const id=currentFighter(),commands=$('#commands');
@@ -76,8 +132,9 @@ function decorateCommands65(){
  if(face&&portrait.getAttribute('src')!==face)portrait.setAttribute('src',face);
  for(const button of commands.querySelectorAll('button')){
   const p=previewAbility65(button),art=BATTLE_COMMAND_ART[button.dataset.action??button.dataset.battleSub];
-  if(p?.type&&!art&&!button.querySelector('[data-type65]'))button.insertAdjacentHTML('afterbegin',icon65(p.type,25));
-  if(p?.type){button.setAttribute('aria-description',p.type+' ability');button.title=(button.dataset.skill!==undefined?CAST[id].skill[+button.dataset.skill][1]+' · ':'')+p.type;}
+  const skill=button.matches('[data-skill],[data-action="limit"]');
+  if(p?.type&&!art&&!skill&&!button.querySelector('[data-type65]'))button.insertAdjacentHTML('afterbegin',icon65(p.type,25));
+  if(p?.type){button.setAttribute('aria-description',p.type+' ability');if(!skill)button.title=p.type;}
   const text=[...button.childNodes].find(node=>node.nodeType===Node.TEXT_NODE),mark=text?.textContent.match(/^[⚔✧♧♜◇↗]/)?.[0];
   if(mark){
    text.textContent=text.textContent.slice(mark.length).trimStart();
@@ -92,8 +149,9 @@ function decorateCommands65(){
    const label=document.createElement('span');label.className='command-label65';
    text.replaceWith(label);label.append(text);
   }
+  if(skill)decorateSkillName65(button,id,p?.type);
  }
- let help=$('#ability-help65');if(!help){help=document.createElement('div');help.id='ability-help65';$('#battle-command').append(help);}
+ let help=$('#ability-help65');if(!help){help=document.createElement('div');help.id='ability-help65';help.setAttribute('aria-live','polite');$('#battle-command').append(help);}
  let footer=$('#combat-footer65');if(!footer){footer=document.createElement('footer');footer.id='combat-footer65';footer.innerHTML='<button data-combat-legend65>Icon legend</button><small>Choose · Enter &nbsp; Back · Esc</small>';$('#battle-command').append(footer);}
  const roster=$('#battle-party');
  roster.toggleAttribute('data-limit-motion',state.settings.motion!==false);
@@ -124,7 +182,7 @@ renderBattle=function(submenu,...args){
  updateCombatFeedback65();return r;
 };
 const hudEndBefore65=endBattle;
-endBattle=function(...args){const r=hudEndBefore65(...args);if(!battle){document.body.classList.remove('combat-ui65');delete document.body.dataset.combatState65;combatHud65.submenu=null;}return r;};
+endBattle=function(...args){const r=hudEndBefore65(...args);if(!battle){hidePartyEffect65();document.body.classList.remove('combat-ui65');delete document.body.dataset.combatState65;combatHud65.submenu=null;}return r;};
 // Keep turn feedback and actor labels outside each other's rectangles.
 const nearEnemyBefore65=updateEnemyBars27;
 updateEnemyBars27=function(...args){const r=nearEnemyBefore65(...args);if(!battle)return r;const nodes=[...$('#world-enemy-bars27').children].filter(n=>!n.hidden),placed=[];

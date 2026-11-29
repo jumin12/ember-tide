@@ -2,6 +2,18 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.64 — Valenne riverbanks, indoor cameras, and God Mode
+
+November 29, 2026
+
+- Combat skills keep their names, icons, and costs aligned. One description panel follows the selected skill, and active effects appear above each party card with duration and stack counts.
+- Valenne’s riverbanks have chipped rocks and four distinct matte finishes. Granite has mineral grain, slate has layers, limestone has pits, and moss sits in irregular patches through the waterline.
+- Fern Hollow’s inn, smithy, and supplies shop default to the closer indoor view. Indoor zoom and the View toggle are disabled, and narrow screens give the party room to move.
+- God Mode starts in the current battle, point of interest, interior, or overworld. Flight is faster over Valenne, and exiting restores the scene’s camera and gameplay.
+- Play previews idle animation and ambient effects while gameplay stays paused. Pause holds the frame while you fly. Use P to switch between them and H to hide the flight controls. Housing badges and other floating prompts are hidden during flight.
+
+[River rocks before and after](elyndor/previews/release-v164/river-stones-before-after.png) · [Indoor camera before and after](elyndor/previews/release-v164/interior-camera-before-after.jpg) · [God Mode controls](elyndor/previews/release-v164/god-mode-playback.jpg)
+
 ## Alpha Version 1.63 — Bren’s combat and movement rebuild
 
 November 28, 2026
