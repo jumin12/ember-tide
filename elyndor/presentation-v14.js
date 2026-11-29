@@ -45,7 +45,7 @@ const planBeforePixelRelease=planBattleRetreat;
 planBattleRetreat=function(a,index){if(['wolf','boar'].includes(a.id)){a.subdued=true;a.flinchUntil=0;a.action='subdued';a.speed=0;a.retreatStart={x:a.x,z:a.z};a.retreatRoute=null;}else planBeforePixelRelease(a,index);};
 updateBattleRetreat=function(a,dt){if(['wolf','boar'].includes(a.id))dissolveCreature(a,dt);else retreatBeforePixelRelease(a,dt);};
 const damageBeforePixelRelease=damageEnemy;
-damageEnemy=function(e,damage){damageBeforePixelRelease(e,damage);if(e?.hp<=0&&['wolf','boar'].includes(e.id)&&!e.actor.pixelReleased)releaseCreaturePixels(e.actor);};
+damageEnemy=function(e,damage,...args){damageBeforePixelRelease(e,damage,...args);if(e?.hp<=0&&['wolf','boar'].includes(e.id)&&!e.actor.pixelReleased)releaseCreaturePixels(e.actor);};
 const initBeforePixelRelease=initCombatVfx;
 initCombatVfx=function(){initBeforePixelRelease();initPixelRelease();};
 const graphicsBeforePixelRelease=prepareGameplayGraphics;

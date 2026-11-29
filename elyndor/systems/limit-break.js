@@ -27,7 +27,7 @@ function limitSkillButton(id) {
   const ability = LIMIT_BREAK_ABILITIES[id];
   if (!ability) return '';
   const charge = state.characters[id].limitBreak ?? 0;
-  const available = charge === LIMIT_BREAK_MAX && typeof ability.activate === 'function';
+  const available = charge === LIMIT_BREAK_MAX && typeof ability.activate === 'function' && (ability.available?.(id) ?? true);
   const cost = !ability.activate && charge === LIMIT_BREAK_MAX ? 'Ability pending' : charge + '/5 Limit';
   return '<button data-action="limit" '+(available?'':'disabled')+'>'+ability.name+'<small>'+cost+'</small></button>';
 }
@@ -35,7 +35,7 @@ function limitSkillButton(id) {
 function useLimitBreak(id) {
   const ability = LIMIT_BREAK_ABILITIES[id], c = state.characters[id];
   if (!battle || battle.status !== 'choose' || currentFighter() !== id || c.hp <= 0 ||
-      c.limitBreak !== LIMIT_BREAK_MAX || !ability?.activate || introLocked58() ||
+      c.limitBreak !== LIMIT_BREAK_MAX || !ability?.activate || ability.available?.(id)===false || introLocked58() ||
       battle.pending || !battle.enemies.some(e=>e.hp>0)) return false;
   // Claim the action before any animation callbacks or HUD refresh can re-enter it.
   c.limitBreak = 0;

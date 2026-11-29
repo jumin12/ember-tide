@@ -1,6 +1,11 @@
 // One choreography clock owns the pose, input window, release and contact.
 // Combat rules still own damage, weaknesses, rewards and initiative.
 const cinematic141={events:[],serial:0};
+const BREN_CHAIN_ART141=[
+ {move:'straight',title:'Straight Slash',width:2.40,height:.70,anchor:[.07,.54]},
+ {move:'overhead',title:'Overhead Strike',width:1.92,height:2.20,anchor:[.13,.12]},
+ {move:'uppercut',title:'Uppercut Slash',width:2.04,height:1.81,anchor:[.10,.31]}
+];
 function chainRate141(x){return x?mix(1,.24,x.bullet):1;}
 function chainEvent141(c,type,extra={}){cinematic141.events.push({type,id:c.id,step:c.step,time:clock,rate:chainRate141(c.cinema141),bullet:c.cinema141?.bullet??0,...extra});if(cinematic141.events.length>120)cinematic141.events.shift();}
 function chainPaused141(){return !!(menu||dialogue||devConsole60.open||phoneCombat69.manualHelp||combatLesson18()?.hold);}
@@ -11,9 +16,10 @@ function chainPose141(c,override){
 }
 function chainPhase141(c,phase){const x=c.cinema141;x.phase=phase;x.time=x.motionTime=0;chainEvent141(c,phase);}
 function chainBeat141(c){
- const x=c.cinema141;x.pose=chainPose141(c);x.frame=0;x.focusTime=0;x.releaseFrom=0;x.feedback='';x.finalMotion=false;
+ const x=c.cinema141;x.pose=chainPose141(c);x.frame=0;x.focusTime=0;x.releaseFrom=0;x.feedback='';x.finalMotion=false;x.painted=false;
  c.input=null;c.applied=false;c.projectileStarted=false;c.contactAt=0;c.impactUntil=0;c.ending=false;c.t=0;delete c.pendingContact;
  c.actor.action='attack';c.actor.actionTime=0;chainPhase141(c,'windup');
+ if(c.id==='bren')showBrenMove(BREN_CHAIN_ART141[c.step].title,'blade',c.duration+1.15);
 }
 function initChain141(c){
  const a=c.actor,v=c.target.actor,s=silhouette87(v.visualId??v.id),d=Math.max(.001,dist(c.start,v)),space=clamp(1.65+Math.max(Math.abs(s.left),s.right)*v.size*.42,2.1,3.8),travel=c.id==='bren'&&(encounter53.active||edgeFree(c.start,v,.5))?Math.max(0,d-space):0;
@@ -22,21 +28,38 @@ function initChain141(c){
 }
 const cinematicActionBefore141=battleAction;
 battleAction=function(...args){const r=cinematicActionBefore141(...args);if(battle?.status==='combo'&&battle.combo?.actor&&!battle.combo.cinema141)initChain141(battle.combo);return r;};
-function chainBody150(a){
- const b=silhouette87(a.visualId??a.id),points=[];a.mesh.updateWorldMatrix(true,false);
- for(const x of[b.left*a.size,b.right*a.size])for(const y of[0,b.height*a.size]){const p=V3(x,y,0).applyMatrix4(a.mesh.matrixWorld).project(camera);points.push({x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight});}
+function chainBody150(a,clips=[]){
+ const id=a.visualId??a.id,m=assets.sprites[id],points=[];a.mesh.updateWorldMatrix(true,false);
+ const outlines=clips.flatMap(key=>m.frames[key]??[]).map(cell=>m.poseBounds?.[cell]).filter(Boolean);
+ const current=m.poseBounds?.[a.frame?.cell];if(current)outlines.push(current);
+ const body=silhouette87(id),unit=m.unit??136;
+ const b=outlines.length?[Math.min(...outlines.map(p=>p[0]))/unit,Math.min(...outlines.map(p=>p[1]))/unit,
+   Math.max(...outlines.map(p=>p[2]))/unit,Math.max(...outlines.map(p=>p[3]))/unit]:[body.left,0,body.right,body.height];
+ for(const x of[b[0]*a.size,b[2]*a.size])for(const y of[b[1]*a.size,b[3]*a.size]){const p=V3(x,y,0).applyMatrix4(a.mesh.matrixWorld).project(camera);points.push({x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight});}
  return{left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))};
+}
+function chainPaintBounds141(c){
+ const art=BREN_CHAIN_ART141[c.step],size=c.actor.size;
+ const at=chainImpactPosition141(c,actorImpactPoint(c.target.actor));
+ const corner=(x,y)=>at.clone().add(V3(x*art.width*size,y*art.height*size,0).applyQuaternion(camera.quaternion)).project(camera);
+ const a=corner(-art.anchor[0],-art.anchor[1]),b=corner(1-art.anchor[0],1-art.anchor[1]);
+ return{left:(a.x+1)*innerWidth/2,right:(b.x+1)*innerWidth/2,top:(1-b.y)*innerHeight/2,bottom:(1-a.y)*innerHeight/2};
 }
 function placeChainCue150(c){
  if(!c?.cinema141||!camera||$('#combo').classList.contains('hidden'))return;
  const n=$('#combo'),phone=mobileBattle69(),short=phone&&innerHeight<480,w=phone?(short?212:176):216,h=phone?(short?74:154):178;
  const target=chainBody150(c.target.actor),top=phone?56:76,bottom=phone?innerHeight-mobileField69().party-8:innerHeight-14;
- const obstacles=[...battle.enemies.filter(e=>e.hp>0).map(e=>chainBody150(e.actor)),...[player,...followers].filter(a=>a.mesh.visible).map(chainBody150),...visibleHudRects64('#turn-order,#battle-party,#battle-command,#world-enemy-bars27>.foe-bar27:not([hidden])')];
- const castTop=Math.min(target.top,...[player,...followers,...battle.enemies.map(e=>e.actor)].filter(a=>a.mesh.visible).map(a=>chainBody150(a).top));
- const options=[[target.right+14,target.top-h*.3],[(target.left+target.right-w)/2,castTop-h-18],[target.left-w-14,target.top-h*.3],[innerWidth/2-w/2,top+12]];
+ const arc=chainBody150(c.actor,c.id==='bren'?[c.cinema141.pose.clip,...(c.step===2?['comboFinalImpact']:[])]:[]);
+ const bodies=[...battle.enemies.filter(e=>e.hp>0).map(e=>chainBody150(e.actor)),...[player,...followers].filter(a=>a.mesh.visible&&a!==c.actor).map(a=>chainBody150(a))];
+ const obstacles=[...bodies,...visibleHudRects64('#turn-order,#battle-party,#battle-command,#world-enemy-bars27>.foe-bar27:not([hidden])')];
+ if(c.id==='bren')obstacles.push(chainPaintBounds141(c));
+ const castTop=Math.min(arc.top,...bodies.map(b=>b.top));
+ const options=[[target.right+14,target.top-h*.3],[(target.left+target.right-w)/2,castTop-h-18],[target.left-w-14,target.top-h*.3],
+   [innerWidth/2-w/2,top+12],[10,top+12],[innerWidth-w-10,top+12],[arc.right+20,arc.top-h-12]];
+ const overlapWith=(r,q)=>Math.max(0,Math.min(r.right,q.right+6)-Math.max(r.left,q.left-6))*Math.max(0,Math.min(r.bottom,q.bottom+6)-Math.max(r.top,q.top-6));
  let best=null;for(const [px,py]of options){const x=clamp(px,10,innerWidth-w-10),y=clamp(py,top,Math.max(top,bottom-h)),r={left:x,right:x+w,top:y,bottom:y+h};let overlap=0;
-  for(const q of obstacles)overlap+=Math.max(0,Math.min(r.right,q.right+6)-Math.max(r.left,q.left-6))*Math.max(0,Math.min(r.bottom,q.bottom+6)-Math.max(r.top,q.top-6));
-  const score=overlap*100+Math.hypot(x+w/2-(target.left+target.right)/2,y+h/2-target.top);if(!best||score<best.score)best={x,y,score};
+  for(const q of obstacles)overlap+=overlapWith(r,q);
+  const score=overlapWith(r,arc)*1e5+overlap*100+Math.hypot(x+w/2-(target.left+target.right)/2,y+h/2-target.top);if(!best||score<best.score)best={x,y,score};
  }
  n.chainPlacement150={left:Math.round(best.x)+'px',top:Math.round(best.y)+'px',width:w+'px',height:h+'px',bottom:'auto',transform:'none'};restoreChainCue150();
  n.dataset.anchor150='target';
@@ -109,11 +132,17 @@ function advanceCinematicChain141(dt){
   if(p>.85){c.input='miss';c.hitWindows.push(p);x.releaseFrom=x.frame;chainEvent141(c,'timeout');chainPhase141(c,'release');}
  }else if(x.phase==='release'){
   const p=clamp(x.motionTime/(c.input==='hit'?.13:.16),0,1);x.frame=mix(x.releaseFrom,pose.peak,p);c.t=c.duration*.76;
+  if(c.id==='bren'&&c.step===1&&p>=.64&&!x.painted){
+   chainPaint141(c,chainImpactPosition141(c,actorImpactPoint(v)),c.input==='hit');x.painted=true;
+  }
   if(p===1){
    const m=assets.sprites[a.visualId??a.id];
    // The uppercut and low finishing lunge are two parts of the third strike.
    // Its HP change still happens exactly once, at the final physical contact.
-   if(c.id==='bren'&&c.step===2&&c.input==='hit'&&m.frames.comboFinalImpact){chainPhase141(c,'apex');}
+   if(c.id==='bren'&&c.step===2&&c.input==='hit'&&m.frames.comboFinalImpact){
+    chainPaint141(c,chainImpactPosition141(c,actorImpactPoint(v)),true);
+    chainPhase141(c,'apex');
+   }
    else{chainContact141(c);if(!c.applied){if(c.projectileStarted){chainPhase141(c,'flight');x.flightElapsed=dt*rate;}else chainPhase141(c,'recover');}}
   }
  }else if(x.phase==='apex'){
@@ -244,8 +273,20 @@ function chainImpactPosition141(c,position){
  // against the actual set. It cannot disappear behind the enemy's own quad.
  out.addScaledVector(camera.position.clone().sub(out).normalize(),.32);return out;
 }
+function chainPaint141(c,position,strong){
+ const art=BREN_CHAIN_ART141[c.step],size=c.actor.size;
+ brenPaint(art.move,position,{size:art.width*size,height:art.height*size,anchor:art.anchor,depth:-.07,
+   reveal:c.step===1?[-.72,-.69]:c.step===2?[0,1]:[-1,0],revealTime:c.step===1?.21:.16,
+   life:c.step===0?.38:.45,opacity:strong?1.24:1.08,gain:1.59,light:1.70,color:'#3a9cff',growth:.051});
+}
 function chainImpact141(c,position,strong){const q=chainEffects141(),b=q.bursts[q.cursor++%3];b.age=0;b.duration=strong?.46:.34;b.mesh.position.copy(chainImpactPosition141(c,position));b.mesh.scale.setScalar(clamp(c.target.actor.size*.72,2.1,3.8)*(strong?1.28:1));b.mesh.quaternion.copy(camera.quaternion);b.mesh.material.uniforms.tint.value.set(['bren','tavin'].includes(c.id)?'#ffb136':c.id==='lysa'?'#ff9345':'#6dbfff');b.mesh.material.uniforms.power.value=strong?1.35:1;b.mesh.visible=true;
- if(c.id==='bren'){chainParticles143(q,b.mesh.position,strong?36:18,true);chainParticles143(q,b.mesh.position,strong?12:8,false);}
+ if(c.id==='bren'){
+  const size=c.actor.size;
+  b.mesh.scale.setScalar(size*.69);b.duration=.31;
+  if(!c.cinema141.finalMotion&&!c.cinema141.painted)chainPaint141(c,b.mesh.position,strong);
+  brenContactFlare(b.mesh.position,size*(strong?1.19:.94),'#ffbd71',{life:strong?.41:.31,phase:2.04+c.step*.26});
+  chainParticles143(q,b.mesh.position,strong?30:19,true);chainParticles143(q,b.mesh.position,strong?11:7,false);
+ }
  if(c.id==='bren'&&strong&&c.cinema141.finalMotion){q.dustAge=0;q.dustOrigin.set(c.actor.x,c.actor.mesh.position.y+.09,c.actor.z);q.dustDirection.set(c.actor.x-c.target.actor.x,0,c.actor.z-c.target.actor.z).normalize();}
 }
 function updateChainEffects141(dt){
@@ -255,7 +296,7 @@ function updateChainEffects141(dt){
  if(x&&c.id==='bren'&&(['release','finalRelease','apex'].includes(x.phase)||x.phase==='hitstop'&&x.time===0)){
   const q=chainEffects141(),w=q.weapon,m=assets.sprites[c.actor.visualId??c.actor.id],n=m.frames[x.pose.clip].length;
   if(brenWeapon82(c.actor,x.pose.clip,x.frame/n,w)){
-   const sweep=q.sweeps[c.step],u=sweep.mesh.material.uniforms,blade=w.tip.clone().sub(w.grip),right=V3(1,0,0).applyQuaternion(camera.quaternion),up=V3(0,1,0).applyQuaternion(camera.quaternion),flat=['comboSlash','comboFinalImpact'].includes(x.pose.clip)?mix(.27,1,smooth(.15,.70,Math.abs(blade.dot(up))/Math.max(.01,blade.length()))):1,head=Math.atan2(blade.dot(up)/flat,blade.dot(right));
+   const sweep=q.sweeps[c.step],u=sweep.mesh.material.uniforms,blade=w.tip.clone().sub(w.grip),right=V3(1,0,0).applyQuaternion(camera.quaternion),up=V3(0,1,0).applyQuaternion(camera.quaternion),flat=x.pose.clip==='comboSlash'?.38:x.pose.clip==='comboOverhead'?1:.84,head=Math.atan2(blade.dot(up)/flat,blade.dot(right));
    const motionKey=x.serial+':'+x.pose.clip;
    if(sweep.serial!==motionKey){
     sweep.serial=motionKey;const first=head;
@@ -263,8 +304,9 @@ function updateChainEffects141(dt){
     sweep.direction=x.pose.clip==='comboUppercut'?-1:Math.sign(Math.atan2(Math.sin(end-first),Math.cos(end-first)))||1;
     brenWeapon82(c.actor,x.pose.clip,x.frame/n,w);
    }
-   sweep.age=0;sweep.mesh.position.copy(w.grip).addScaledVector(camera.position.clone().sub(w.grip).normalize(),.18);sweep.mesh.quaternion.copy(camera.quaternion);
-   const radius=Math.hypot(blade.dot(right),blade.dot(up)/flat),scale=radius*2/.82;sweep.mesh.scale.set(scale,scale*flat,scale);u.head.value=head;u.span.value=mix(.12,x.pose.clip==='comboUppercut'?3.4:2.65,['hitstop','apex'].includes(x.phase)?1:clamp(x.motionTime/(x.phase==='finalRelease'?.10:c.input==='hit'?.13:.16),0,1));u.direction.value=sweep.direction;
+   // Keep the steel silhouette in front of its own light trail.
+   sweep.age=0;sweep.mesh.position.copy(w.grip).addScaledVector(camera.position.clone().sub(w.grip).normalize(),-.14);sweep.mesh.quaternion.copy(camera.quaternion);
+   const radius=Math.hypot(blade.dot(right),blade.dot(up)/flat),scale=radius*2/.82;sweep.mesh.scale.set(scale,scale*flat,scale);u.head.value=head;u.span.value=mix(.12,x.pose.clip==='comboUppercut'?3.36:2.54,['hitstop','apex'].includes(x.phase)?1:clamp(x.motionTime/(x.phase==='finalRelease'?.10:c.input==='hit'?.13:.16),0,1));u.direction.value=sweep.direction;
    // Real, bounded local radiance follows the steel. Shared PBR scenery sees
    // the point light; reconstructed painted surfaces share its same position
    // and falloff through brenSurface82. No global exposure flash is involved.
@@ -276,7 +318,7 @@ function updateChainEffects141(dt){
  }
  const q=cinematic141.effects;if(!q)return;if(!battle||q.root!==brenRoot82()){disposeChainEffects141();return;}
  for(const b of q.bursts){b.age+=dt;b.mesh.visible=b.age<b.duration;if(!b.mesh.visible)continue;b.mesh.quaternion.copy(camera.quaternion);b.mesh.material.uniforms.age.value=b.age/b.duration;}
- q.flow+=dt;for(const sweep of q.sweeps){sweep.age+=dt;sweep.mesh.visible=sweep.age<.24;sweep.mesh.material.uniforms.opacity.value=Math.max(0,1-sweep.age/.24);sweep.mesh.material.uniforms.flow.value=q.flow;}
+ q.flow+=dt;for(const sweep of q.sweeps){sweep.age+=dt;sweep.mesh.visible=sweep.age<.24;sweep.mesh.material.uniforms.opacity.value=Math.max(0,1-sweep.age/.24)*.29;sweep.mesh.material.uniforms.flow.value=q.flow;}
  q.dustAge+=dt;const dustT=q.dustAge/.55;q.dust.visible=dustT<1;
  if(q.dust.visible){q.dust.material.uniforms.age.value=dustT;for(let i=0;i<12;i++){
   const d=q.dummy,t=i/11,s=.27+.32*t+.48*dustT,side=(i%2?1:-1)*(.09+t*.20),back=.16+t*.72+dustT*(.35+t*.65);

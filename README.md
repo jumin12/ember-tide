@@ -2,6 +2,18 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.63 — Bren’s combat and movement rebuild
+
+November 28, 2026
+
+- Bren has a rebuilt portrait, shield, and eight-direction walk and sprint. Each full-body pose keeps his clothing and equipment together. His portrait now fits beside the dialogue text.
+- Eight new Resolve skills cover offense, defense, interception, and healing. Radiant Pride adds party cover, a shield counter, and a cleansing shockwave. Shieldbreaker can set up Soren’s Iron Howl.
+- Oath Sweep traces low gold loops across the enemy line. Dawn Edge draws a high yellow hook. Riposte trails cobalt light. The shields, healing helix, and Radiant Pride’s roaring lion and violet impact use distinct colors and contact effects.
+- Straight Slash, Overhead Strike, and Uppercut Slash each have their own blade trail. The timing panel makes room for the sword and the effect during the attack.
+- The replay gallery pairs the previous and updated Bren gameplay for 18 moves and phases, with synchronized playback, frame-by-frame scrubbing, and half speed.
+
+[Watch the synchronized Bren replays](https://jumin12.github.io/ember-tide/elyndor/previews/release-v163/index.html)
+
 ## Alpha Version 1.62 — Highmere’s three wards and the coastal towns
 
 November 28, 2026

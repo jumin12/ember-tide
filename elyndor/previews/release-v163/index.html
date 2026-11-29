@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bren · Battle animation replays</title>
+  <style>
+    :root{color-scheme:dark;--ground:#111923;--panel:#182735;--line:#405260;--gold:#f1ca83;--ink:#f5f0e6;--dull:#bdc7ce}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at top,#223545,var(--ground) 62%);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+    main{max-width:1480px;margin:auto;padding:clamp(14px,3.2vw,48px)}
+    header{display:flex;justify-content:space-between;gap:1rem;align-items:end;margin-bottom:1.35rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+    h1,h2{margin:0;color:var(--gold);font:normal clamp(2.1rem,4.5vw,4.3rem)/1.1 Georgia,serif}
+    h2{font-size:clamp(1.6rem,3vw,2.65rem)}
+    p{margin:.4rem 0 0;color:var(--dull)}
+    a{color:var(--gold)}
+    .layout{display:grid;grid-template-columns:clamp(166px,19vw,250px) 1fr;gap:clamp(12px,2.3vw,34px)}
+    nav{display:flex;flex-direction:column;gap:2px}
+    button,select{font:inherit;color:var(--ink);background:#223443;border:1px solid var(--line);border-radius:5px;padding:.52rem .75rem}
+    button{cursor:pointer}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+    nav button{text-align:left;background:transparent;border-color:transparent;padding:.41rem .57rem}
+    nav button:hover,nav button[aria-current=true]{background:#293c49;border-color:#52616a;color:var(--gold)}
+    nav button[data-sub]{padding-left:1.07rem;font-size:.92rem;color:var(--dull)}
+    nav button[data-sub][aria-current=true]{color:var(--gold)}
+    section{min-width:0}
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:clamp(4px,.8vw,11px);margin-top:1rem}
+    figure{margin:0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+    figcaption{padding:.38rem .62rem;color:var(--gold);font-weight:600}
+    canvas,figure img{display:block;width:100%;height:auto;aspect-ratio:16/9}
+    figure img{object-fit:contain;background:#101820}
+    .controls{display:flex;align-items:center;gap:clamp(5px,1vw,12px);margin:.7rem 0 .94rem}
+    #seek{min-width:50px;flex:1;accent-color:var(--gold)}
+    output{color:var(--dull);white-space:nowrap;font-variant-numeric:tabular-nums}
+    .source{max-width:560px}
+    .source img{aspect-ratio:auto;max-height:345px}
+    #status{min-height:1.3em;margin:.2rem 0}
+    #status:empty{min-height:0;margin:0}
+    footer{display:flex;gap:.7rem 1.2rem;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:1.4rem;padding-top:.7rem}
+    .picker{display:none}
+    @media(max-width:760px){header{align-items:start;flex-direction:column}.layout{display:block}.picker{display:block;margin-bottom:1rem}.picker select{max-width:100%;width:100%} nav{display:none}}
+    @media(max-width:410px){body{font-size:13px}.controls button,.controls select{padding:.40rem .45rem}}
+  </style>
+</head>
+<body>
+<main>
+  <header><div><h1>Bren battle replays</h1><p>Compare the previous and updated Bren gameplay with synchronized playback.</p></div><a href="../../../index.html">Play the updated build</a></header>
+  <div class="layout">
+    <nav id="moves" aria-label="Select a battle move"></nav>
+    <section aria-labelledby="name">
+      <label class="picker">Battle move <select id="move-picker" aria-label="Battle move"></select></label>
+      <h2 id="name"></h2>
+      <p id="note"></p>
+      <div class="compare">
+        <figure><figcaption>Previous pass</figcaption><canvas id="previous" aria-label="Previous gameplay replay"></canvas></figure>
+        <figure><figcaption>Updated pass</figcaption><canvas id="updated" aria-label="Updated gameplay replay"></canvas></figure>
+      </div>
+      <div class="controls" aria-label="Synchronized playback controls">
+        <button id="toggle" type="button" disabled>Play</button>
+        <input id="seek" type="range" min="0" max="0" step="1" value="0" aria-label="Replay frame" disabled>
+        <output id="counter" for="seek"></output>
+        <select id="rate" aria-label="Playback speed"><option value="1">1×</option><option value="0.5">½×</option></select>
+      </div>
+      <p id="status" role="status"></p>
+      <footer><a href="oath-sweep-before-after.webp">Oath Sweep loop</a></footer>
+    </section>
+  </div>
+</main>
+<script src="replays.js"></script>
+<script>
+  const $=id=>document.getElementById(id);
+  const views=[$('previous'),$('updated')].map(canvas=>{
+    canvas.width=replays.width;canvas.height=replays.height;
+    return canvas.getContext('2d',{alpha:false});
+  });
+  const nav=$('moves'),picker=$('move-picker'),title=$('name'),note=$('note');
+  const status=$('status'),toggle=$('toggle'),seek=$('seek'),counter=$('counter'),rate=$('rate');
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let current,atlas,frame=0,playing=false,started=0,version=0;
+
+  function draw(value){
+    if(!atlas)return;
+    frame=value;
+    const {width,height,gap,columns}=replays;
+    const left=(frame%columns)*(2*width+gap),top=Math.floor(frame/columns)*height;
+    views.forEach((context,side)=>context.drawImage(atlas,left+side*(width+gap),top,width,height,0,0,width,height));
+    seek.value=frame;
+    counter.value=`${frame+1} / ${current.frames}`;
+  }
+
+  function playback(value){
+    playing=value&&!!atlas;
+    toggle.textContent=playing?'Pause':'Play';
+    started=0;
+  }
+
+  function update(now){
+    if(playing){
+      if(!started)started=now;
+      const step=current.ms/Number(rate.value),wait=frame===current.frames-1?step+380:step;
+      if(now-started>=wait){
+        started=now;
+        draw((frame+1)%current.frames);
+      }
+    }
+    requestAnimationFrame(update);
+  }
+
+  async function select(key,changeHash=true){
+    const move=replays.moves.find(candidate=>candidate.key===key)||replays.moves[0];
+    if(move===current)return;
+    const load=++version;
+    current=move;playback(false);atlas=null;
+    toggle.disabled=seek.disabled=true;
+    views.forEach(context=>{context.fillStyle='#111923';context.fillRect(0,0,replays.width,replays.height);});
+    nav.querySelectorAll('button').forEach(button=>button.setAttribute('aria-current',String(button.value===move.key)));
+    picker.value=move.key;
+    title.textContent=move.title;note.textContent=move.note;
+    status.textContent='Loading replay';counter.value='';
+    if(changeHash)history.replaceState(null,'','#'+move.key);
+    const image=new Image();image.src=`media/${move.key}-frames.webp`;
+    try{
+      await image.decode();
+      if(load!==version)return;
+      atlas=image;seek.max=move.frames-1;
+      toggle.disabled=seek.disabled=false;status.textContent='';
+      draw(reduceMotion.matches?move.poster:0);playback(!reduceMotion.matches);
+    }catch{
+      if(load===version)status.textContent='The replay file could not be loaded.';
+    }
+  }
+
+  for(const move of replays.moves){
+    const button=document.createElement('button');button.type='button';button.value=move.key;button.textContent=move.title;
+    if(move.title.includes(' · ')||['comboStraight','comboOverhead','comboUppercut'].includes(move.key))button.dataset.sub='';
+    button.addEventListener('click',()=>select(move.key));nav.append(button);
+    const option=document.createElement('option');option.value=move.key;option.textContent=move.title;picker.append(option);
+  }
+  picker.addEventListener('change',()=>select(picker.value));
+  toggle.addEventListener('click',()=>playback(!playing));
+  seek.addEventListener('input',()=>{playback(false);draw(Number(seek.value));});
+  rate.addEventListener('change',()=>{started=0;});
+  window.addEventListener('hashchange',()=>select(location.hash.slice(1),false));
+  select(location.hash.slice(1)||'oathSweep',false);
+  requestAnimationFrame(update);
+</script>
+</body>
+</html>

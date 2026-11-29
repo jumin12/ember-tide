@@ -23,6 +23,7 @@ function illuminateContact144(at,color,height,strong){const p=initBrenFX82(),l=p
 }
 const impactBefore144=chainImpact141;
 chainImpact141=function(c,position,strong){const r=impactBefore144(c,position,strong),q=chainEffects141(),body=contactSize144(c.target.actor),scale=clamp(.95+body.height*.15,1.1,2.05),at=chainImpactPosition141(c,position),color=contactPalette144(c.id),gold=c.id==='bren'||c.id==='tavin';
+ if(c.id==='bren'){illuminateContact144(at,'#ffc16b',body.height,strong);return r;}
  const b=q.bursts[(q.cursor-1)%q.bursts.length];b.mesh.scale.setScalar(clamp(1.65+body.height*.58,2.5,6.0)*(strong?1.2:1));b.duration=strong?.55:.40;
  contactLayer144(at,clamp(body.height*1.05,2.5,6.5),color,1,-.6+c.step*.9,strong);contactLayer144(at,clamp(body.width*1.45,2.4,5.8),gold?'#ffc978':color,0,.6+c.step*.8,strong);
  contactScatter144(at,strong?30:18,gold?'#ffcb73':color,scale,true);contactScatter144(at,strong?18:10,color,scale*.75,false);
@@ -37,6 +38,8 @@ disposeChainEffects141=function(){const pool=cinematic141.effects?.spectrum144;i
 // contact treatment. Combo targets are already handled on their hit frame.
 const contactTextBefore144=floatText;
 floatText=function(a,text,perfect=false,heal=false){const r=contactTextBefore144(a,text,perfect,heal);if(!battle||!a||a===battle.combo?.target.actor||!(typeof text==='number'||heal&&/^\+\d+/.test(text)))return r;
+ const cue=battle.animation;
+ if(cue?.brenAbility||(cue?.enemyAttack?.pose&&isBren82(a)))return r;
  const size=contactSize144(a),at=actorImpactPoint(a).addScaledVector(camera.position.clone().sub(actorImpactPoint(a)).normalize(),.30),color=heal?'#70e9b8':a.enemy?contactPalette144(currentFighter()):'#ffd08b';
  contactLayer144(at,clamp(size.height*.85,2.4,5.5),color,0,.7,perfect);contactScatter144(at,heal?18:26,color,clamp(size.height*.2,.8,1.7),!heal);illuminateContact144(at,color,size.height,perfect);return r;
 };

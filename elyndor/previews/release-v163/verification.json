@@ -1,0 +1,25 @@
+{
+  "version": "Alpha Version 1.63",
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8408203,
+    "sha256": "f988401c5953d6b6d220949f56cda3364bad747668cfec3226a69fb1bfaf7acf",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "releaseBase": "38268719b91bb712d4b2f12e6b2fd24421686b57",
+  "desktopCombat": "Nine abilities, the three-hit chain, action costs, damage shares, reactions, and recovery passed.",
+  "phoneSword": {
+    "viewport": [
+      320,
+      568
+    ],
+    "frames": 936,
+    "clipped": 0
+  },
+  "replayGallery": {
+    "synchronizedReplays": 18,
+    "desktopAndPhone": true
+  },
+  "saveCompatibility": "Legacy records load, export, and round-trip with the Resolve default."
+}

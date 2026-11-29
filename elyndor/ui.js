@@ -35,7 +35,13 @@ function renderBattle(submenu=null){
  }
  const c=state.characters[id],back='<button data-battle-back>← Back</button>';
  if(submenu==='skills'){
-  const skills=CAST[id].skill.map((sk,i)=>`<button data-skill="${i}" ${c.mp<sk[2]?'disabled':''}>${c.ascended?sk[5]:sk[0]}<small>${sk[2]} MP</small></button>`);
+  const skills=CAST[id].skill.map((sk,i)=>{
+   const brenSkill=id==='bren'&&brenSkillAt(i);
+   if(id==='bren'&&Boolean(brenSkill)===Boolean(combatLesson18()))return '';
+   if(brenSkill)return brenSkillMarkup(brenSkill,i);
+   if(id==='soren'&&i===SOREN_IRON_HOWL&&(!combatLesson18()))return ironHowlMarkup(i);
+   return `<button data-skill="${i}" ${c.mp<sk[2]?'disabled':''}>${c.ascended?sk[5]:sk[0]}<small>${sk[2]} MP</small></button>`;
+  });
   return renderBattleCommands(id,skills.join('')+limitSkillButton(id)+back);
  }
  if(submenu==='items'){
@@ -43,9 +49,11 @@ function renderBattle(submenu=null){
   return renderBattleCommands(id,items.map(([k,v])=>`<button data-battle-item="${k}">${ITEMS[k].name}<small>×${v}</small></button>`).join('')+back);
  }
  if(submenu==='ally'){
-  const allies=state.members.map((k,i)=>`<button data-ally="${i}">${CAST[k].name}<small>${state.characters[k].hp} HP</small></button>`);
+  const pending=battle.pending?.type;
+  const allies=state.members.map((k,i)=>`<button data-ally="${i}" ${(pending==='brenSkill'&&(state.characters[k].hp<=0||brenSkillAt(battle.pending.index)?.key==='intercept'&&k==='bren')||pending==='ironHowl'&&!brenCanReact(k))?'disabled':''}>${CAST[k].name}<small>${state.characters[k].hp} HP</small></button>`);
   return renderBattleCommands(id,allies.join('')+back);
  }
+ if(submenu==='brenDot')return renderBattleCommands(id,brenDotMarkup()+back);
  renderBattleCommands(id,`<button data-action="attack">⚔ Attack <small>Timed chain</small></button><button data-battle-sub="skills">✧ Skills</button><button data-battle-sub="items">♧ Items</button><button data-action="defend">♜ Defend <small>Build charge</small></button><button data-action="ascend" ${!isAwake(id)||c.charge<100||c.ascended?'disabled':''}>◇ Ascend <small>${c.ascended?'Active':isAwake(id)?c.charge+'%':'Not awakened'}</small></button><button data-action="flee" ${battle.kind!=='random'?'disabled':''}>↗ Flee</button>`);
 }
 function useItem(key,id,inBattle=false){if(!(state.items[key]>0)||!state.characters[id])return false;const c=state.characters[id],s=stats(id);if(key==='revive'){if(c.hp>0){toast('Choose a fallen ally for this draught.');return false;}c.hp=Math.round(s.hp*.5);}else if(key==='herb'){if(c.hp<=0||c.hp>=s.hp){toast(c.hp<=0?'Use a revival draught first.':'HP is already full.');return false;}c.hp=Math.min(s.hp,c.hp+90);}else if(key==='ether'){if(c.mp>=s.mp){toast('MP is already full.');return false;}c.mp=Math.min(s.mp,c.mp+30);}else return false;state.items[key]--;toast(ITEMS[key].name+' used on '+CAST[id].name+'.');updateHUD();if(!inBattle)autoSave();return true;}

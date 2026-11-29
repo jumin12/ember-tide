@@ -5,7 +5,7 @@ const commandList65=$('#commands');
 let commandSelection65=null,commandInput65='pointer';
 const rememberedCommands65=new WeakMap();
 function commandKey65(button){
- for(const field of ['action','battleSub','skill','battleItem','ally','battleBack']){
+ for(const field of ['action','battleSub','skill','battleItem','ally','brenDot','battleBack']){
   if(field in button.dataset)return field+'='+button.dataset[field];
  }
 }

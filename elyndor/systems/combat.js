@@ -49,10 +49,19 @@ function chooseEnemyTarget95(e,ids=eligiblePartyTargets95(),random=Math.random){
  return target;
 }
 function planEnemyIntentions(random=Math.random){for(const e of battle.enemies){if(e.hp<=0)continue;let type='strike',power=1,label='Strike';if(e.charged){type='heavy';power=1.65;label='Heavy strike';}else if(['windup','channel'].includes(e.behavior)&&battle.round%3===2){type='charge';power=0;label=e.behavior==='channel'?'Gathering energy':'Winding up';}else if(e.behavior==='brace'&&battle.round%3===2){type='brace';power=.65;label='Braced charge';}else if(e.behavior==='hunt'){type='hunt';power=.95;label='Focused attack';}e.intent={type,power,label,target:chooseEnemyTarget95(e,eligiblePartyTargets95(),random)};}}
-function damageEnemy(e,amount){
-  if(!e||e.hp<=0||amount<=0)return;const fighter=currentFighter(),kind=battle.damageKind??(fighter==='bren'?'blade':fighter==='tavin'?'arrow':fighter==='lysa'?'fire':'arcane'),armor=(e.def??0)*(e.braced?1.5:1)*(kind==='arrow'?.2:isMagicalDamage65(kind)?.15:1),weak=matchingWeakness65(e,kind,fighter);let damage=Math.max(1,Math.round((amount-armor*.35)*(weak?1.25:1)*(e.exposed?1.12:1)*(e.wolfMarkUntil>battle.round?1.25:1)));
+function enemyDamageShare(e,amount,kind,fighter){
+  const physical=combatType65(kind,fighter)==='Physical',armor=(e.def??0)*(e.braced?1.5:1)*(kind==='arrow'?.2:physical?1:.15),weak=matchingWeakness65(e,kind,fighter);
+  return Math.max(0,(amount-armor*.35)*(weak?1.25:1)*(e.exposed?1.12:1)*(e.wolfMarkUntil>battle.round?1.25:1)*(physical&&e.breachedTurns>0?1.2:1));
+}
+function damageEnemy(e,amount,attack={}){
+  if(!e||e.hp<=0||amount<=0||e.targetable===false||attack.missed)return;
+  const fighter=attack.source??currentFighter(),kind=battle.damageKind??(fighter==='bren'?'blade':fighter==='tavin'?'arrow':fighter==='lysa'?'fire':'arcane');
+  const shares=attack.shares??[[kind,amount]];
+  let damage=Math.max(1,Math.round(shares.reduce((sum,[type,power])=>sum+enemyDamageShare(e,power,type,fighter),0)*(attack.multiplier??1)));
   if(battle.lesson18?.active)damage=Math.min(damage,Math.max(0,e.hp-1));if(damage<=0)return;
-  e.hp=Math.max(0,e.hp-damage);e.actor.hitFlash=.5;combatFlinch(e.actor);floatText(e.actor,damage);sfx('hit');post.material.uniforms.flash.value=.12;
+  const paintedBren=fighter==='bren'&&(battle.animation?.brenAbility||battle.combo?.cinema141);
+  e.hp=Math.max(0,e.hp-damage);e.actor.hitFlash=paintedBren?.095:.5;combatFlinch(e.actor);floatText(e.actor,damage);sfx('hit');
+  if(!paintedBren)post.material.uniforms.flash.value=.12;
   if(battle.combo?.step===2&&battle.combo.input==='hit')e.staggered=true;
   if(e.hp<=0){e.actor.action='recoil';e.actor.subdued=true;}
 }
@@ -71,9 +80,28 @@ function performEnemyTurn(e){
   if(intent.type==='charge'){e.charged=true;e.actor.action='guard';e.actor.actionTime=0;startActionAnimation({actor:e.actor,duration:.9,apply:()=>{castFX('ward',V3(e.actor.x,heightAt(e.actor.x,e.actor.z),e.actor.z),actorImpactPoint(e.actor));floatText(e.actor,'Preparing',false);},done:()=>{e.actor.action='enemyIdle';finishTurn();}});return;}
   e.actor.action='attack';e.actor.actionTime=0;const stagger=e.staggered?.7:1;e.staggered=false;e.charged=false;e.braced=intent.type==='brace';
   e.lastTarget95=id;
+  const kind=intent.damageKind??'physical',targets=intent.area?ids:[id],hits=intent.hits??[intent.power??1];
+  const attack={enemy:e,kind,area:!!intent.area,targets,primary:id,contact:null,damaging:hits.some(power=>power>0)};
   startActionAnimation({actor:e.actor,duration:intent.type==='heavy'?1.5:1.1,lunge:target,apply:()=>{
-    const guarded=battle.guards.has(id),damage=Math.max(3,Math.round((e.atk-stats(id).def*.3)*(intent.power??1)*stagger*(guarded?.45:1)*(battle.ward>0?.65:1)));battle.guards.delete(id);state.characters[id].hp=Math.max(0,state.characters[id].hp-damage);target.hitFlash=.5;combatFlinch(target);castFX('impact',actorImpactPoint(e.actor),actorImpactPoint(target),intent.type==='heavy'||e.id==='ogre');floatText(target,damage);if(e.id==='ogre'){playSound('ogre-club-smash',.65);sparks(actorImpactPoint(target),'#d5bc82',18,1.2);}else sfx('hit');
-  },done:()=>{e.actor.action='enemyIdle';e.actor.actionTime=0;finishTurn();}});
+    const contributions=targets.filter(k=>state.characters[k].hp>0).map(k=>{
+      const guarded=battle.guards.has(k),s=stats(k),defense=combatType65(kind)==='Physical'?s.def:(s.magicDef??s.def);
+      const damage=hits.map(power=>power>0?Math.max(3,Math.round((e.atk-defense*.3)*power*stagger*(guarded?.45:1)*(battle.ward>0?.65:1))):0).filter(Boolean);
+      if(damage.length)battle.guards.delete(k);
+      return {id:k,guarded,damage};
+    });
+    if(typeof routeBrenProtection==='function')routeBrenProtection(battle,attack,contributions);
+    for(const hit of contributions){
+      const damage=hit.damage.reduce((total,value)=>total+value,0),recipient=actorFor(hit.id);
+      if(!damage||!recipient)continue;
+      state.characters[hit.id].hp=Math.max(0,state.characters[hit.id].hp-damage);recipient.hitFlash=.5;combatFlinch(recipient);
+      if(!(hit.id==='bren'&&attack.contact)){
+        castFX('impact',actorImpactPoint(e.actor),actorImpactPoint(recipient),intent.type==='heavy'||e.id==='ogre');
+        if(e.id==='ogre'){playSound('ogre-club-smash',.65);sparks(actorImpactPoint(recipient),'#d5bc82',18,1.2);}else sfx('hit');
+      }
+      floatText(recipient,damage);
+    }
+  },done:()=>{if(e.hp>0){e.actor.action='enemyIdle';e.actor.actionTime=0;}if(typeof finishBrenProtection!=='function'||!finishBrenProtection(attack))finishTurn();}});
+  if(battle.animation)battle.animation.enemyAttack=attack;
 }
 
 function beginBattle(kind){if(battle)return;if(state.members.length>MAX_ACTIVE_PARTY96){normalizeParty96();setupParty([player.x,player.z]);}closeMenu();const prepared=prepareBattlefield(kind),origin=prepared.origin,center=prepared.center;state.mode='battle';const partyActors=[player,...followers];partyActors.forEach((a,i)=>{const p=battleFormation(center,i);a.x=p.x;a.z=p.z;a.mesh.visible=true;a.action='battleIdle';a.actionTime=0;a.speed=0;a.face='west';a.characterId=state.members[i];});const roster=encounterRoster(kind);
@@ -83,7 +111,7 @@ function endBattle(outcome){if(!battle)return;const b=battle;for(const c of Obje
  if(b.kind==='wildlife'){state.flags.wildlife_encounter_complete=true;nextBeat();beginElderApproach();}else if(b.kind==='tavinIntro'){nextBeat();state.members=['bren','soren'];setupParty([player.x,player.z]);startDialogue([['Tavin','They’re alive. I’ll find what’s doing this to them.'],['','Bren and Soren arrive after Tavin’s encounter.']]);}else if(b.kind==='commander1'){state.flags.commander1_restrained=true;nextBeat();}else if(b.kind==='betrayal'){state.flags.soren_departed=true;nextBeat();startDialogue([['Bren','You can still help us stop this.'],['Soren','I can’t let it happen again.'],['','Soren escapes after the exchange. His forced command destabilizes the remnant again. The residents need protection.']],()=>{for(const o of interactables)if(o.actorId==='soren'&&o.actor){o.actor.mesh.visible=false;o.actor.shadow.visible=false;}});}else if(b.kind==='guard'){nextBeat();startDialogue([['Guard','I felt it too. The same pull. I’m sorry.'],['Tavin','Now you know why they came for help.'],['','Temporary shelter is granted. Immediate tension eases, though trust is still incomplete.']]);}else if(b.kind==='commander2'){state.items.notes=1;nextBeat();toast('Recovered the Commander’s notes.');}else if(b.kind==='commander3'){state.items.component=1;state.items.order=1;nextBeat();startDialogue([['Commander','Fall back!'],['Mira','The pull has stopped. They’re coming around.'],['','The Commander withdraws. The component taken from this site’s mechanism is recovered.']]);}autoSave();}updateHUD();}
 
 function updateBattle(dt){if(!battle)return;voiceTimer-=dt;if(voiceTimer<=0)$('#battle-callout').textContent='';if(battle.status==='victory'){for(const e of battle.enemies)updateBattleRetreat(e.actor,dt);if(battle.kind==='wildlife'&&battle.enemies.every(e=>!e.actor.mesh.visible)){$('#victory-continue').disabled=false;$('#battle-message').classList.remove('hidden');}return;}if(battle.intro>0){battle.intro-=dt;if(battle.intro<=0){$('#letterbox').classList.remove('active');makeQueue();if(battle.kind==='wildlife')toast('Attack: strike on gold, then link two bullet-time strikes.');}return;}if(battle.status==='combo'){const c=battle.combo;c.t+=dt;$('#timing-needle').style.left=clamp(c.t/c.duration*100,0,100)+'%';$('#combo-progress').textContent=(c.step+1)+' / '+c.chain+' · '+c.success+' hits';if(c.t>=c.duration)resolveCombo(true);return;}
- if(battle.animation){const a=battle.animation;a.time+=dt;if(a.lunge){const t=clamp(a.time/a.duration,0,1),pulse=t<.52?smooth(.1,.52,t):1-smooth(.62,1,t);a.actor.x=mix(a.start.x,a.lunge.x,pulse);a.actor.z=mix(a.start.z,a.lunge.z,pulse);}if(a.launch&&!a.launched&&a.time>=a.duration*.52){a.launched=true;a.launch();}if(a.time>=a.duration*a.impactAt&&!a.applied){a.applied=true;a.apply();}if(a.time>=a.duration){a.time=a.duration;if(!a.endPoseRendered){a.endPoseRendered=true;return;}a.actor.x=a.start.x;a.actor.z=a.start.z;battle.animation=null;a.done();}return;}
+ if(battle.animation){const a=battle.animation;a.time+=dt;if(a.lunge){const t=clamp(a.time/a.duration,0,1),contact=a.brenAbility?a.impactAt:.52,release=a.brenAbility?Math.min(.85,contact+.12):.62,pulse=t<contact?smooth(.1,contact-(a.brenAbility?.025:0),t):1-smooth(release,1,t);a.actor.x=mix(a.start.x,a.lunge.x,pulse);a.actor.z=mix(a.start.z,a.lunge.z,pulse);}if(a.launch&&!a.launched&&a.time>=a.duration*.52){a.launched=true;a.launch();}if(a.time>=a.duration*a.impactAt&&!a.applied){a.applied=true;a.apply();}if(a.time>=a.duration){a.time=a.duration;if(!a.endPoseRendered){a.endPoseRendered=true;return;}a.actor.x=a.start.x;a.actor.z=a.start.z;battle.animation=null;a.done();}return;}
  if(battle.status==='choose'){const id=currentFighter();if(id&&state.characters[id].hp<=0){finishTurn();return;}if(!id){const q=battle.queue[battle.turn];if(!q){makeQueue();return;}const enemy=battle.enemies[+q.split(':')[1]];if(!enemy||enemy.hp<=0){finishTurn();return;}performEnemyTurn(enemy);}}
  for(const a of actors){if(a.action==='battleIdle'){const f=assets.sprites[a.id].frames.battleIdle;if(f)setActorFrame(a,'battleIdle',Math.floor(clock*2)%f.length);}if(a.enemy&&a.action==='enemyIdle'){const f=assets.sprites[a.id].frames.enemyIdle;if(f)setActorFrame(a,'enemyIdle',Math.floor(clock*3)%f.length);}}
 }

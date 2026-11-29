@@ -59,10 +59,10 @@ startActionAnimation=function(opts){
  if(!isBren82(a)||!meta?.frames.drivingSlash)return brenActionBefore82(opts);
  const clip=bren82.context?.clip??(a.action==='attack'?'comboSlash':a.action),frames=meta.frames[clip];
  if(!frames)return brenActionBefore82(opts);
- const authored=meta.actionTimings?.[clip],duration=bren82.context?.ascend?opts.duration:authored?.duration??opts.duration;
- const impactAt=((meta.impactFrame?.[clip]??Math.floor(frames.length*.5))+.5)/frames.length;
+ const authored=meta.actionTimings?.[clip],duration=opts.brenAbility||bren82.context?.ascend?opts.duration:authored?.duration??opts.duration;
+ const impactAt=opts.brenAbility?opts.impactAt:((meta.impactFrame?.[clip]??Math.floor(frames.length*.5))+.5)/frames.length;
  brenActionBefore82({...opts,duration,impactAt});
- const cue=battle?.animation;if(cue?.actor===a){cue.bren82={clip,serial:++bren82.serial,target:opts.lunge,ascend:!!bren82.context?.ascend,contacts:authored?.contacts??[],windows:authored?.windows??[]};a.actionTime=0;}
+ const cue=battle?.animation;if(cue?.actor===a){cue.bren82={clip,serial:++bren82.serial,target:opts.lunge,ascend:!!bren82.context?.ascend,contacts:opts.brenAbility?[]:authored?.contacts??[],windows:opts.brenAbility?[]:authored?.windows??[]};a.actionTime=0;}
 };
 const brenAscendBefore82=ascend;
 ascend=function(id,...args){if(id!=='bren')return brenAscendBefore82(id,...args);bren82.context={clip:'cast',ascend:true};try{return brenAscendBefore82(id,...args);}finally{bren82.context=null;}};

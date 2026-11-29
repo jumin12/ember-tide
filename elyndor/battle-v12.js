@@ -5,7 +5,7 @@ battleFormation=function(center,i,enemy=false){return enemy?{x:center.x-5.1-(i%2
 const beginBeforeSideBattle=beginBattle;
 beginBattle=function(kind){toastTime=0;$('#toast').classList.remove('show');battleMetrics.actions=0;battleMetrics.damage={};battleMetrics.healing={};battleMetrics.started=clock;battleMetrics.perfectChains=0;resultsPage=null;$('#battle-results')?.classList.add('hidden');beginBeforeSideBattle(kind);};
 const damageBeforeResults=damageEnemy;
-damageEnemy=function(e,amount){const id=currentFighter(),before=e?.hp??0;damageBeforeResults(e,amount);if(id)battleMetrics.damage[id]=(battleMetrics.damage[id]??0)+Math.max(0,before-(e?.hp??0));};
+damageEnemy=function(e,amount,attack){const id=attack?.source??currentFighter(),before=e?.hp??0;damageBeforeResults(e,amount,attack);if(id)battleMetrics.damage[id]=(battleMetrics.damage[id]??0)+Math.max(0,before-(e?.hp??0));};
 const finishBeforeResults=finishTurn;
 finishTurn=function(){battleMetrics.actions++;finishBeforeResults();};
 const outcomeBeforeResults=checkBattleOutcome;

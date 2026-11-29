@@ -50,8 +50,9 @@ function confirmWeakness65(e,type,attacker){
 }
 const discoveryDamageBefore65=damageEnemy;
 damageEnemy=function(e,amount,...args){
- const hp=e?.hp??0,id=currentFighter(),type=combatType65(battle?.damageKind??basicType65(id),id),result=discoveryDamageBefore65(e,amount,...args);
- if(e&&hp>e.hp&&id)confirmWeakness65(e,type,id);return result;
+ const hp=e?.hp??0,attack=args[0],id=attack?.source??currentFighter(),result=discoveryDamageBefore65(e,amount,...args);
+ if(e&&hp>e.hp&&id)for(const kind of attack?.shares?.map(([kind])=>kind)??[battle?.damageKind??basicType65(id)])confirmWeakness65(e,combatType65(kind,id),id);
+ return result;
 };
 weakness65.bus.addEventListener('WeaknessDiscovered',({detail:e})=>{
  weakness65.feedback.push({...e,born:clock});if(weakness65.feedback.length>8)weakness65.feedback.shift();
@@ -77,10 +78,10 @@ function activeStatuses65(entity,id=null){
  if(entity?.exposed>0)put('defenseDown',entity.exposed);if(entity?.braced)put('defenseUp',1);if(entity?.charged)put('attackUp',1);if(entity?.staggered)put('stun',1);
  return [...values.values()];
 }
-function statusRow65(entity,id=null){return '<div class="status-row65" aria-label="Active effects">'+activeStatuses65(entity,id).map(({key,turns})=>{const d=STATUS_TYPES65[key],text=d.name+(turns!==null?' · '+turns+' turn'+(turns===1?'':'s'):'')+' · '+d.description;return '<span class="status-slot65" tabindex="0" title="'+esc(text)+'" aria-label="'+esc(text)+'">'+icon65(key,id?22:typeof mobileBattle69==='function'&&mobileBattle69()?18:32,true)+(turns!==null?'<b>'+turns+'</b>':'')+'</span>';}).join('')+'</div>';}
+function statusRow65(entity,id=null){return '<div class="status-row65" aria-label="Active effects">'+activeStatuses65(entity,id).map(({key,turns,stacks})=>{const d=STATUS_TYPES65[key],text=d.name+(stacks?' · '+stacks+' of 5 stacks':turns!==null?' · '+turns+' turn'+(turns===1?'':'s'):'')+' · '+d.description;return '<span class="status-slot65" data-effect="'+key+'" tabindex="0" title="'+esc(text)+'" aria-label="'+esc(text)+'">'+icon65(key,id?22:typeof mobileBattle69==='function'&&mobileBattle69()?18:32,true)+(stacks||turns!==null?'<b>'+(stacks??turns)+'</b>':'')+'</span>';}).join('')+'</div>';}
 function previewAbility65(button){
  const id=currentFighter();if(!battle||!id)return null;
- if(button?.dataset.skill!==undefined){const index=+button.dataset.skill,sk=CAST[id].skill[index];if(!sk)return null;return{type:skillType65(id,index),area:sk[3]==='ice'||state.characters[id].ascended&&id==='tavin',offensive:!['heal','ward','wardheal'].includes(sk[3]),id,index};}
+ if(button?.dataset.skill!==undefined){const index=+button.dataset.skill,sk=CAST[id].skill[index];if(!sk)return null;return{type:skillType65(id,index),area:sk[3]==='ice'||state.characters[id].ascended&&id==='tavin'||id==='bren'&&brenSkillAt(index)?.target==='allEnemies',offensive:!['heal','ward','wardheal'].includes(sk[3]),id,index};}
  if(button?.dataset.action==='attack')return{type:basicType65(id),area:false,offensive:true,id};
  const item=ITEMS[button?.dataset.battleItem];if(item?.gemType65)return{type:item.gemType65,area:false,offensive:true,id};return null;
 }

@@ -3,7 +3,7 @@ const context=vm.createContext({console,THREE:{Vector3:class{},Vector2:class{},R
 vm.runInContext(fs.readFileSync('elyndor/data.js','utf8'),context);vm.runInContext("let activeScene={key:'fern'};function renderBattle(){}function toast(){}",context);
 vm.runInContext(fs.readFileSync('elyndor/menus-v27.js','utf8').split('const equipBefore27=')[0],context);vm.runInContext(fs.readFileSync('elyndor/systems/combat.js','utf8'),context);
 const run=s=>vm.runInContext(s,context);
-run("function currentFighter(){return 'bren'}function combatFlinch(){}function floatText(){}function sfx(){}post={material:{uniforms:{flash:{value:0}}}};clock=10;");
+run("function currentFighter(){return 'bren'}function actorFor(){return {}}function combatFlinch(){}function floatText(){}function sfx(){}function combatType65(kind){return ['blade','arrow','physical'].includes(kind)?'Physical':kind}function matchingWeakness65(e,kind){return combatType65(e.weakness)===combatType65(kind)}post={material:{uniforms:{flash:{value:0}}}};clock=10;");
 run("state.characters.bren.gear.accessory='charm';");assert.equal(run("stats('bren').mp"),52);
 run("globalThis.preview=growthFor('bren',500);applyBattleGrowth('bren',500);");assert.equal(run('state.characters.bren.level'),4);assert.equal(run('state.characters.bren.xp'),20);assert.equal(run("stats('bren').hp"),run('preview.hp'));
 run("assets.sprites={};state.members=['bren','tavin'];battle={kind:'random',round:1,enemies:encounterRoster('random').map(([id,name,hp,atk,def,behavior,weakness,speed])=>({id,name,hp,atk,def,behavior,weakness,speed}))};");

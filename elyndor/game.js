@@ -24,7 +24,7 @@ function updateActor(a,dt){
   if(clip){
    const cue=battle?.animation;
    if(a.action==='subdued'){setActorFrame(a,'recoil',clip.length-1);}
-   else if(action==='guard'&&a.action==='battleIdle'){setActorFrame(a,action,clip.length-1);}
+   else if(action==='guard'&&a.action==='battleIdle'){setActorFrame(a,action,(a.characterId==='bren'||a.id==='bren')?meta.impactFrame?.guard??clip.length-1:clip.length-1);}
    else if(a.action==='work_gate'){setActorFrame(a,'work_gate',Math.floor(a.actionTime*5)%clip.length);}
    else if(cue?.actor===a&&cue.bren82){
     setActorFrame(a,action,Math.min(clip.length-1,Math.floor(clamp(cue.time/cue.duration,0,1)*clip.length)));
@@ -40,9 +40,16 @@ function updateActor(a,dt){
   if(a.speed>.05)a.lastMovedAt=clock;
   const moving=a.speed>.05||clock-(a.lastMovedAt??-100)<.09;
  if(moving){
-   const running=a.party&&!eventAction&&!dialogue&&state.mode==='explore'&&meta.frames['run_'+a.face];
+   const bren=a.characterId==='bren'||a.id==='bren';
+   const running=a.party&&!eventAction&&!dialogue&&state.mode==='explore'&&(!bren||keys.has('shift'))&&meta.frames['run_'+a.face];
    const action=running?'run_'+a.face:a.face,clip=meta.frames[action]??meta.frames.south;
-   if(running&&meta.locomotionRate?.continuous){
+   if(bren&&a.party&&state.mode==='explore'&&!eventAction&&!dialogue){
+    // Walking and sprinting share a footfall phase so pressing Shift does not swap the planted foot.
+    const metres=typeof compactWorld44==='function'&&compactWorld44()?compactTraversal44.metres:1;
+    const speed=Math.min(a.speed*metres,running?11:8);
+    a.brenGait=((a.brenGait??a.phase)+dt*speed/(running?3.55:3.4))%1;
+    setActorFrame(a,action,Math.floor(a.brenGait*clip.length));
+   }else if(running&&meta.locomotionRate?.continuous){
     // Normal travel and Shift share one running cycle. Scale it by
     // actual travel, so collision slides and follower catch-up stay coherent.
     const rates=meta.locomotionRate,metres=typeof compactWorld44==='function'&&compactWorld44()?compactTraversal44.metres:1;
@@ -54,7 +61,8 @@ function updateActor(a,dt){
    else setActorFrame(a,action,Math.floor(a.phase*clip.length)%clip.length);
   }else{
    const action='idle_'+a.face,clip=meta.frames[action];
-   if(clip){const offset=a.home.x*.07+a.home.z*.13+100;setActorFrame(a,action,Math.floor((clock+offset)*(meta.frameRate?.[action]??3))%clip.length);}
+   if(clip&&(a.characterId==='bren'||a.id==='bren'))setActorFrame(a,action,0);
+  else if(clip){const offset=a.home.x*.07+a.home.z*.13+100;setActorFrame(a,action,Math.floor((clock+offset)*(meta.frameRate?.[action]??3))%clip.length);}
    else setActorFrame(a,a.face,0);
   }
  }

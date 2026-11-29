@@ -11,6 +11,7 @@ from environment_materials_v103 import pack_environment103
 from runtime_assets_v116 import externalize_runtime116
 from scenery_delivery_v138 import package_scenery138
 from runtime_assets_v136 import package_runtime136, runtime_file136
+from bren_art import apply_bren_art
 import json,hashlib,base64,io,sys,importlib.util,time
 ROOT=Path(__file__).resolve().parents[2];SRC=ROOT/'elyndor/assets/source/pixellab-v7'
 OUT=ROOT/'elyndor/assets/packed';OUT.mkdir(parents=True,exist_ok=True)
@@ -60,8 +61,20 @@ def main():
  # an atlas region; no regenerated artwork or duplicate icon interpretations.
  sheets=SRC/'combat65'
  if sheets.exists():assets['combatIcons65']={name:'data:image/png;base64,'+base64.b64encode((sheets/(name+'.png')).read_bytes()).decode() for name in ['ability','status']}
+ apply_bren_art(ROOT,assets['sprites'],encode)
  externalize_runtime116(ROOT,assets)
  package_scenery138(ROOT,assets)
+ # Bren's new artwork ships independently of the older character source pack.
+ bren_art=ROOT/'elyndor/assets/source/bren-rebuild'
+ for group,key,name in [('portraits','bren','portrait-approved'),('portraitFaces','bren','hud-approved')]:
+  source=bren_art/(name+'.webp')
+  with Image.open(source) as image:image.verify()
+  assets[group][key]=source.relative_to(ROOT).as_posix()
+ for move in ('oath','dawn','riposte','bulwark','hold','intercept','shieldbreaker','merciful','guardian','violetCrash','cleanse','hex','straight','overhead','uppercut'):
+  source=ROOT/'elyndor/assets/source/bren-effects'/f'{move}.webp'
+  with Image.open(source) as image:image.verify()
+  assets['images']['brenFx_'+move]=source.relative_to(ROOT).as_posix()
+ for group in ['portraits','portraitFaces']:assets[group]['brenAscended']=assets[group]['bren']
  graph=json.loads(read('build-manifest.json'))
  parts={key:'\n'.join(read(n) for n in names) for key,names in graph['sections'].items()}
  parts.update({'STYLE':'\n'.join(read(n) for n in graph['styles']),
@@ -79,7 +92,8 @@ def main():
  src=read('index.source.html')
  for key,value in parts.items():src=src.replace('/*__'+key+'__*/',value)
  if '/*__' in src:raise ValueError('Unresolved standalone build markers')
- name='index.html' if FINAL or DRAFT else 'elyndor.preview.html';out=ROOT/name;temp=out.with_suffix('.build.html')
+ name=sys.argv[sys.argv.index('--output')+1] if '--output' in sys.argv else 'index.html' if FINAL or DRAFT else 'elyndor.preview.html'
+ out=ROOT/name;temp=out.with_suffix('.build.html')
  temp.write_text(src,encoding='utf-8',newline='\n')
  # Antivirus/indexers can hold a just-read large HTML file briefly on Windows.
  # Preserve atomic replacement and retry only that transient sharing failure.
