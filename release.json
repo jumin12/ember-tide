@@ -1,27 +1,35 @@
 {
-  "release": "elyndor-alpha-1.64-valenne-camera-2026-11-29",
-  "version": "Alpha Version 1.64",
+  "release": "elyndor-alpha-1.65-interior-and-combat-ui-2026-11-30",
+  "version": "Alpha Version 1.65",
   "game": "The Last Light of Elyndor",
   "artifact": {
     "file": "index.html",
-    "bytes": 8446807,
-    "sha256": "a2627bb83e2370402fa26686152acc32905270ea57ce08149f835dd7928f5dff",
+    "bytes": 8528004,
+    "sha256": "1c098b3c1153965436ff11f9b337e3ffc497eacf4d426b551dde5d2bfbe3ec53",
     "offline": false,
     "delivery": "HTML and same-origin native runtime assets"
   },
   "githubHistory": {
     "firstCommit": "8a061609410b54af58775c8bbeaab15981a55acc",
     "firstDate": "2026-10-22",
-    "previousRelease": "cae3b0c253ded2ed6afc3aeca000cb7e26b6f751"
+    "previousRelease": "175ccdc9254697ebda6af7693664751536213d2e"
   },
   "changes": [
-    "Combat skills keep their names, icons, and costs aligned. One description panel follows the selected skill, and active effects appear above each party card with duration and stack counts.",
-    "Valenne’s riverbanks have chipped rocks and four distinct matte finishes. Granite has mineral grain, slate has layers, limestone has pits, and moss sits in irregular patches through the waterline.",
-    "Fern Hollow’s inn, smithy, and supplies shop default to the closer indoor view. Indoor zoom and the View toggle are disabled, and narrow screens give the party room to move.",
-    "God Mode starts in the current battle, point of interest, interior, or overworld. Flight is faster over Valenne, and exiting restores the scene’s camera and gameplay.",
-    "Play previews idle animation and ambient effects while gameplay stays paused. Pause holds the frame while you fly. Use P to switch between them and H to hide the flight controls. Housing badges and other floating prompts are hidden during flight."
+    "Reframed Highmere Council Chamber and other cutaway interiors so the room fills the screen and the entrance stays visible. Fern Hollow Inn keeps its approved close view.",
+    "Restored all 11 approved skill illustrations for Bren and Soren. The artwork is bundled with the game and sits beside each skill name across enabled, disabled, and selected rows.",
+    "Party buffs and debuffs now match enemy icon sizes at 32 px on desktop and 22 px on mobile. Effects sit above their own party cards, with remaining turns and Bren’s five-stack Resolve still visible."
   ],
   "releaseNotes": [
+    {
+      "version": "Alpha Version 1.65",
+      "title": "Interior framing, skill artwork, and status icons",
+      "date": "November 30, 2026",
+      "items": [
+        "Reframed Highmere Council Chamber and other cutaway interiors so the room fills the screen and the entrance stays visible. Fern Hollow Inn keeps its approved close view.",
+        "Restored all 11 approved skill illustrations for Bren and Soren. The artwork is bundled with the game and sits beside each skill name across enabled, disabled, and selected rows.",
+        "Party buffs and debuffs now match enemy icon sizes at 32 px on desktop and 22 px on mobile. Effects sit above their own party cards, with remaining turns and Bren’s five-stack Resolve still visible."
+      ]
+    },
     {
       "version": "Alpha Version 1.64",
       "title": "Valenne riverbanks, indoor cameras, and God Mode",
@@ -1155,9 +1163,9 @@
     "spriteLighting": "Coherent party and NPC canopy reception outside combat; original art and sampling retained"
   },
   "previousPublishedRelease": {
-    "version": "Alpha Version 1.63",
-    "commit": "cae3b0c253ded2ed6afc3aeca000cb7e26b6f751",
-    "sha256": "f988401c5953d6b6d220949f56cda3364bad747668cfec3226a69fb1bfaf7acf"
+    "version": "Alpha Version 1.64",
+    "commit": "175ccdc9254697ebda6af7693664751536213d2e",
+    "sha256": "a2627bb83e2370402fa26686152acc32905270ea57ce08149f835dd7928f5dff"
   },
   "housing": {
     "maximumOwnedHomes": 1,
@@ -1203,8 +1211,8 @@
     "allAbilityPreviews": true
   },
   "validation": {
-    "file": "elyndor/previews/release-v164/verification.json",
-    "sha256": "2a4cf6408acd22cdbd54157db5603a4b24545c6115f855219023d61d3dd367d1",
+    "file": "elyndor/previews/release-v165/verification.json",
+    "sha256": "200c86d04941d3c0792900aa3af827552bb65c2624e674c93afe6f14935763b8",
     "finalRelease": "PASS",
     "desktopAndPhone": true
   }

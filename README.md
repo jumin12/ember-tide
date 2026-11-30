@@ -2,6 +2,16 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.65 — Interior framing, skill artwork, and status icons
+
+November 30, 2026
+
+- Reframed Highmere Council Chamber and other cutaway interiors so the room fills the screen and the entrance stays visible. Fern Hollow Inn keeps its approved close view.
+- Restored all 11 approved skill illustrations for Bren and Soren. The artwork is bundled with the game and sits beside each skill name across enabled, disabled, and selected rows.
+- Party buffs and debuffs now match enemy icon sizes at 32 px on desktop and 22 px on mobile. Effects sit above their own party cards, with remaining turns and Bren’s five-stack Resolve still visible.
+
+[Interior framing before and after](elyndor/previews/release-v165/interior-before-after.jpg) · [Skill artwork before and after](elyndor/previews/release-v165/skills-before-after.jpg) · [Status icons before and after](elyndor/previews/release-v165/statuses-before-after.jpg)
+
 ## Alpha Version 1.64 — Valenne riverbanks, indoor cameras, and God Mode
 
 November 29, 2026

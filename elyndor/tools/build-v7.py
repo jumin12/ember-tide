@@ -12,6 +12,7 @@ from runtime_assets_v116 import externalize_runtime116
 from scenery_delivery_v138 import package_scenery138
 from runtime_assets_v136 import package_runtime136, runtime_file136
 from bren_art import apply_bren_art
+from combat_skill_art import combat_skill_art
 import json,hashlib,base64,io,sys,importlib.util,time
 ROOT=Path(__file__).resolve().parents[2];SRC=ROOT/'elyndor/assets/source/pixellab-v7'
 OUT=ROOT/'elyndor/assets/packed';OUT.mkdir(parents=True,exist_ok=True)
@@ -61,6 +62,7 @@ def main():
  # an atlas region; no regenerated artwork or duplicate icon interpretations.
  sheets=SRC/'combat65'
  if sheets.exists():assets['combatIcons65']={name:'data:image/png;base64,'+base64.b64encode((sheets/(name+'.png')).read_bytes()).decode() for name in ['ability','status']}
+ assets['combatSkillArt65']=combat_skill_art(ROOT)
  apply_bren_art(ROOT,assets['sprites'],encode)
  externalize_runtime116(ROOT,assets)
  package_scenery138(ROOT,assets)

@@ -1,0 +1,31 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8528004,
+    "sha256": "1c098b3c1153965436ff11f9b337e3ffc497eacf4d426b551dde5d2bfbe3ec53",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "previousRelease": "175ccdc9254697ebda6af7693664751536213d2e",
+  "verifiedGameplaySha256": "1d99829e3294a7e6f43c046e7fcf5d6770e938a36d30ee3b3bc9de31cfa34a22",
+  "checks": {
+    "skills": {
+      "desktop": 11,
+      "phone": 11,
+      "narrow": 11,
+      "landscape": 11
+    },
+    "statusIconSize": {
+      "desktop": 32,
+      "phone": 22,
+      "narrow": 22,
+      "landscape": 22
+    },
+    "interiorFraming": [
+      "wide",
+      "phone"
+    ],
+    "councilDoorwayEntryAndExit": "passed",
+    "fernHollowLockedCameraMovement": "passed"
+  }
+}

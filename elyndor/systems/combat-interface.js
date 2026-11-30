@@ -118,7 +118,10 @@ function decorateSkillName65(button,id,type){
  label.replaceWith(group);
  const limitArt={bren:'radiantPride',soren:'wolfAscendant'};
  const art=button.dataset.brenSkill??(button.dataset.action==='limit'?limitArt[id]:id==='soren'&&Number(button.dataset.skill)===SOREN_IRON_HOWL?'ironHowl':null);
- if(art)group.innerHTML='<img class="skill-art65" src="elyndor/assets/combat-skill-icons/'+art+'.webp" alt="">';
+ const source=assets.combatSkillArt65?.[art];
+ if(source){
+  const image=document.createElement('img');image.className='skill-art65';image.src=source;image.alt='';group.append(image);
+ }
  else if(type)group.innerHTML=icon65(type,22);
  group.append(label);
 }

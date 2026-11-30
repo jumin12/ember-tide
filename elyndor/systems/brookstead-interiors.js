@@ -75,8 +75,10 @@ roomMaterial29=function(key,color,opts={}){
 function roomPart66(name,x,y,z,w,h,d,key='wood',color='#c8b28b'){
  const o=roomBox29(x,y,z,w,h,d,key,color);o.name=name;return o;
 }
+const cutawayFront66=10.5;
 function windowedSideWall66(x,windows,key,color){
- let from=-7.95;for(const z of windows){const left=z-.85,right=z+.85;if(left>from)roomPart66('Solid cutaway wall pier',x,3.8,(from+left)/2,.4,7.6,left-from,key,color);roomPart66('Wall below open window',x,1.14,z,.4,2.28,1.7,key,color);roomPart66('Wall above open window',x,6.16,z,.4,2.88,1.7,key,color);from=right;}if(from<7.55)roomPart66('Solid cutaway wall pier',x,3.8,(from+7.55)/2,.4,7.6,7.55-from,key,color);
+ let from=-7.95;for(const z of windows){const left=z-.85,right=z+.85;if(left>from)roomPart66('Solid cutaway wall pier',x,3.8,(from+left)/2,.4,7.6,left-from,key,color);roomPart66('Wall below open window',x,1.14,z,.4,2.28,1.7,key,color);roomPart66('Wall above open window',x,6.16,z,.4,2.88,1.7,key,color);from=right;}
+ roomPart66('Solid cutaway wall pier',x,3.8,(from+cutawayFront66)/2,.4,7.6,cutawayFront66-from,key,color);
 }
 function backWall67(key,door){
  const holes=[{x:-3.8,y:6.5,w:1.28,h:1.08},{x:3.8,y:6.5,w:1.28,h:1.08},...(door?[{x:0,y:2.3,w:2.5,h:4.6}]:[])],xs=[-10.5,10.5,...holes.flatMap(q=>[q.x-q.w/2,q.x+q.w/2])].sort((a,b)=>a-b),ys=[0,7.6,...holes.flatMap(q=>[q.y-q.h/2,q.y+q.h/2])].sort((a,b)=>a-b);
@@ -642,12 +644,15 @@ buildJourneyInterior=function(id,spawn){
  if(!brookRooms66.has(id))return brookInteriorBefore66(id,spawn);
  resetJourneyWorld(id);const spec=INTERIORS[id];activeScene.bounds=[...(spec.bounds??[-10.1,10.1,-7.65,7.65])];state.interiorReturn??={id:POIS[spec.poi].id,poi:spec.poi,spawn:[...POIS[spec.poi].spawn]};state.poi=spec.poi;world.userData.interior=spec.type;
  const woodland=fernRoomSpecs[id],stoneFloor=id==='brookForge'||woodland?.category==='equipment';
- const roomDepth=woodland?22.4:16,floor=roomPart66('Walkable room floor',0,-.16,8-roomDepth*.5,21,.3,roomDepth,stoneFloor?(woodland?'cobble':'wall'):'wood',stoneFloor?'#aaa18c':'#b7ab91');floor.castShadow=false;floor.userData.terrain=true;world.userData.terrain=floor;world.userData.walkSurfaces=[floor];
+ const roomDepth=woodland?22.4:16,front=woodland?8:cutawayFront66;
+ // Continue the cutaway surfaces past the playable doorway so the camera can show the entire threshold.
+ const floor=roomPart66('Walkable room floor',0,-.16,(front+8-roomDepth)*.5,21,.3,roomDepth+front-8,stoneFloor?(woodland?'cobble':'wall'):'wood',stoneFloor?'#aaa18c':'#b7ab91');floor.castShadow=false;floor.userData.terrain=true;world.userData.terrain=floor;world.userData.walkSurfaces=[floor];
  if(woodland){buildFernEnvelope(id);}else{
  const wallKey=spec.type==='inn'?'wood':'wall',guestDoor=spec.type==='inn'&&!woodland;backWall67(wallKey,guestDoor);windowedSideWall66(-10.3,[-3.8,3.6],wallKey,'#b1a78f');windowedSideWall66(10.3,[2.9],wallKey,'#b1a78f');
- backRail67('Walnut wainscot',1.05,2.1,'panel29','#c9b798',guestDoor);for(const x of[-10.03,10.03])roomPart66('Side wall wainscot',x,1.05,-.2,.16,2.1,15.5,'panel29','#c0ae8f');
+ const sideDepth=cutawayFront66+7.95,sideCenter=(cutawayFront66-7.95)*.5;
+ backRail67('Walnut wainscot',1.05,2.1,'panel29','#c9b798',guestDoor);for(const x of[-10.03,10.03])roomPart66('Side wall wainscot',x,1.05,sideCenter,.16,2.1,sideDepth,'panel29','#c0ae8f');
  for(const x of[-10,-6.7,-1.5,1.5,6.7,10])roomPart66('Structural wall post',x,3.7,-7.58,.23,7.4,.28,'darkWood','#a08c6d');
- for(const y of[.25,2.13,5.8,7.45]){backRail67('Back wall timber rail',y,.2,'wood','#b09a77',guestDoor);for(const x of[-10.02,10.02])roomPart66('Side wall timber rail',x,y,-.2,.23,.2,15.4,'wood','#b09a77');}
+ for(const y of[.25,2.13,5.8,7.45]){backRail67('Back wall timber rail',y,.2,'wood','#b09a77',guestDoor);for(const x of[-10.02,10.02])roomPart66('Side wall timber rail',x,y,sideCenter,.23,.2,sideDepth,'wood','#b09a77');}
  world.userData.windows66=[];for(const [x,z]of[[-10.04,-3.8],[-10.04,3.6],[10.04,2.9]]){const pane=roomPart66('Lead-glass window',x,3.5,z,.08,2.3,1.5,'window','#c1d6d8');pane.material=roomWindowMaterial66();pane.castShadow=false;pane.userData.dynamicFX=true;world.userData.windows66.push(pane);for(const yy of[2.28,4.72])roomPart66('Window frame',x,yy,z,.27,.14,1.8,'darkWood','#a38b65');for(const dz of[-.82,0,.82])roomPart66('Window mullion',x,3.5,z+dz,.16,2.3,.09,'darkWood','#8f7958');roomPart66('Window crossbar',x,3.5,z,.17,.09,1.65,'darkWood','#8f7958');roomPart66('Window sill',x,2.25,z,.5,.18,2,'wood','#bca479');}
  for(const x of[-3.8,3.8]){const pane=roomPart66('High lead-glass transom',x,6.5,-7.61,1.1,1.0,.08,'window','#c1d6d8');pane.material=roomWindowMaterial66();pane.castShadow=false;pane.userData.dynamicFX=true;world.userData.windows66.push(pane);for(const side of[-1,1]){roomPart66('Transom oak frame',x+side*.62,6.5,-7.53,.12,1.25,.19,'darkWood','#9a8564');roomPart66('Transom oak frame',x,6.5+side*.58,-7.53,1.35,.12,.19,'darkWood','#9a8564');}roomPart66('Transom mullion',x,6.5,-7.52,.05,1.0,.12,'metal','#817458');}
  if(guestDoor){roomDoor29(0,-7.54);createInteraction('sleep',0,-6.1,'Rest in the guest rooms');}
@@ -683,7 +688,8 @@ updateCamera=function(dt,instant=false){
  if(!brookRooms66.has(activeScene?.key)||battle||restoration||!player)return cameraBeforeRooms66(dt,instant);
  const narrow=clamp((1.4-camera.aspect)/.6,0,1),woodland=!!fernRoomSpecs[activeScene.key];
  const follow=woodland?mix(.24,1,narrow):mix(.14,1,narrow),range=mix(woodland?2.1:.8,woodland?9:8,narrow);
- const look=V3(clamp(player.x*follow,-range,range),woodland?2.18:2.15,clamp(-2.9+player.z*.20,-3.9,-1.1));
+ const cutawayAim=mix(.77,.33,clamp((camera.aspect-1.9)/.85,0,1));
+ const look=V3(clamp(player.x*follow,-range,range),woodland?2.18:cutawayAim,clamp(-2.9+player.z*.20,-3.9,-1.1));
  const wing=woodland&&world.userData.guestWing;
  const chamberPoint=wing?V3(player.x,0,player.z).applyMatrix4(wing.local):null;
  const chamber=wing&&wing.rooms.find(room=>Math.abs(chamberPoint.x-room.u)<wing.width*.5&&chamberPoint.z<=.65&&chamberPoint.z>=-wing.depth-.14);

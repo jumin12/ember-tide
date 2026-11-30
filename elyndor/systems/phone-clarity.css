@@ -13,7 +13,7 @@ body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-party .party-
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 #commands button{font:600 13px/1.1 system-ui,sans-serif!important}
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 .foe-bar27>span{font:700 12px/14px Georgia,serif!important}
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 .foe-bar27>small{font:500 10px/12px system-ui,sans-serif!important;color:#f2dfd5}
-body[data-minimap51].compact33.combat-ui65.mobile-combat69 .status-row65 .combat-icon65{zoom:1!important;--icon-size65:12px!important}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 .status-row65 .combat-icon65{zoom:1!important}
 body.compact33 :is(#menu-content,#menu-party) :is(p.desc,.item-row p,.journal-entry p){font-size:13px!important;line-height:1.5}
 body[data-interface50].compact33 #menu #menu-nav button{font-size:14px!important}
 body.compact33 .title-news19 li{font-size:13px!important;line-height:1.5}
