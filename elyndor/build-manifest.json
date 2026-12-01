@@ -335,7 +335,8 @@
       "systems/fern-environments.js",
       "systems/settlement-streets.js",
       "systems/poi-local-shadows.js",
-      "systems/dev-god-mode.js"
+      "systems/dev-god-mode.js",
+      "systems/journey-menu.js"
     ]
   },
   "styles": [
@@ -400,7 +401,8 @@
     "systems/home-building-preview.css",
     "systems/combat-hud-polish.css",
     "systems/bren-combat.css",
-    "systems/dev-god-mode.css"
+    "systems/dev-god-mode.css",
+    "systems/journey-menu.css"
   ],
   "owners": {
     "runtime": [

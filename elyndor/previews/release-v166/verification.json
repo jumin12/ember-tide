@@ -1,0 +1,47 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8607243,
+    "sha256": "a78897cf755d54b680295dcbb687357265979534c70a2976313e2fb83067fcb1",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "previousRelease": "8264732bef606dd9272a5a67b57f7a665a2f02c2",
+  "verifiedGameplaySha256": "f77d5220b6d0b0f15846ad21bd1dc6e9c96621f2f6c88db9fd27ada3e42babb9",
+  "checks": {
+    "menuScreens": {
+      "reference": 6,
+      "phone": 6,
+      "landscape": 6
+    },
+    "combatTilePixels": {
+      "desktop": 32,
+      "phone": 22
+    },
+    "persistenceRegressionCases": [
+      "stable quest identity",
+      "frozen legacy migration",
+      "unknown quest",
+      "invalid position",
+      "invalid party",
+      "invalid character data",
+      "numeric bounds",
+      "checksum",
+      "backup recovery",
+      "legacy recovery and export",
+      "waterworks progress migration",
+      "optional task validation",
+      "ordered ceremony recovery validation"
+    ],
+    "combatRegressionCases": [
+      "equipment affects full stats",
+      "multi-level growth matches preview",
+      "encounter-specific rewards",
+      "initiative",
+      "protected tutorial order",
+      "varied encounters",
+      "readable charge and heavy intentions",
+      "practice damage remains nonlethal"
+    ]
+  }
+}

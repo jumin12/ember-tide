@@ -78,15 +78,16 @@ function activeStatuses65(entity,id=null){
  if(entity?.exposed>0)put('defenseDown',entity.exposed);if(entity?.braced)put('defenseUp',1);if(entity?.charged)put('attackUp',1);if(entity?.staggered)put('stun',1);
  return [...values.values()];
 }
+function combatStatusIconSize65(){return mobileBattle69()?22:32;}
 function statusRow65(entity,id=null){
  const effects=activeStatuses65(entity,id);
  if(id&&!effects.length)return '';
  const row=id?'<div class="party-effects65" role="group" aria-label="'+esc(CAST[id].name+' active effects')+'">':'<div class="status-row65" aria-label="Active effects">';
- const iconSize=mobileBattle69()?22:32;
+ const iconSize=combatStatusIconSize65();
  return row+effects.map(({key,turns,stacks})=>{
   const d=STATUS_TYPES65[key],label=d.name+(stacks?' · '+stacks+' of 5 stacks':turns!==null?' · '+turns+' turn'+(turns===1?'':'s'):''),tip=label+' · '+d.description;
   const art=icon65(key,iconSize,true)+(stacks||turns!==null?'<b aria-hidden="true">'+(stacks??turns)+'</b>':'');
-  const attrs=' class="status-slot65" data-effect="'+key+'"';
+  const attrs=' class="status-slot65'+(id?' combat-effect-tile65':'')+'" data-effect="'+key+'"';
   return id?'<button type="button"'+attrs+' data-status-tip="'+esc(tip)+'" aria-label="'+esc(label)+'">'+art+'</button>':'<span'+attrs+' tabindex="0" title="'+esc(tip)+'" aria-label="'+esc(tip)+'">'+art+'</span>';
  }).join('')+'</div>';
 }

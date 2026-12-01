@@ -29,7 +29,7 @@ body[data-interface50] #menu #menu-content{padding:20px 24px;min-width:0;min-hei
 body[data-interface50] #menu .menu-footer{height:25px;min-height:25px;border-top:1px solid #957a3a55;background:#031924;font:11px Georgia;color:#bdc6b8;padding:5px 24px}
 body[data-interface50] #menu .menu-shell[data-page=map] .menu-footer{display:none}
 body[data-interface50] #menu button,body[data-interface50] #menu select{font-family:Georgia;color:#f1e3c3}
-body[data-interface50] #menu button:not(#close-menu):not(.atlas-pin):not([data-tab]):not(.party-selector26):not(.gear-slot27):not(.catalog-item27):not([data-quest26]):not(.atlas-zoom button){background-color:transparent;background-image:var(--ui50-button);background-size:100% 100%;border:1px solid transparent;border-radius:2px;box-shadow:none}
+body[data-interface50] #menu button:not(#close-menu):not(.atlas-pin):not([data-tab]):not(.party-selector26):not(.gear-slot27):not(.catalog-item27):not([data-quest26]):not(.atlas-zoom button):not(:where(.journey-menu226 *)){background-color:transparent;background-image:var(--ui50-button);background-size:100% 100%;border:1px solid transparent;border-radius:2px;box-shadow:none}
 body[data-interface50] #menu button:hover:enabled{filter:brightness(1.18);text-shadow:0 0 5px #edc9744d;transform:none}
 body[data-interface50] #menu button:active:enabled{filter:brightness(1.05)}
 body[data-interface50] #menu button:disabled{opacity:.4;filter:saturate(.45);cursor:default}

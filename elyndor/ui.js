@@ -56,7 +56,25 @@ function renderBattle(submenu=null){
  if(submenu==='brenDot')return renderBattleCommands(id,brenDotMarkup()+back);
  renderBattleCommands(id,`<button data-action="attack">⚔ Attack <small>Timed chain</small></button><button data-battle-sub="skills">✧ Skills</button><button data-battle-sub="items">♧ Items</button><button data-action="defend">♜ Defend <small>Build charge</small></button><button data-action="ascend" ${!isAwake(id)||c.charge<100||c.ascended?'disabled':''}>◇ Ascend <small>${c.ascended?'Active':isAwake(id)?c.charge+'%':'Not awakened'}</small></button><button data-action="flee" ${battle.kind!=='random'?'disabled':''}>↗ Flee</button>`);
 }
-function useItem(key,id,inBattle=false){if(!(state.items[key]>0)||!state.characters[id])return false;const c=state.characters[id],s=stats(id);if(key==='revive'){if(c.hp>0){toast('Choose a fallen ally for this draught.');return false;}c.hp=Math.round(s.hp*.5);}else if(key==='herb'){if(c.hp<=0||c.hp>=s.hp){toast(c.hp<=0?'Use a revival draught first.':'HP is already full.');return false;}c.hp=Math.min(s.hp,c.hp+90);}else if(key==='ether'){if(c.mp>=s.mp){toast('MP is already full.');return false;}c.mp=Math.min(s.mp,c.mp+30);}else return false;state.items[key]--;toast(ITEMS[key].name+' used on '+CAST[id].name+'.');updateHUD();if(!inBattle)autoSave();return true;}
+function itemUseEligibility(key,id){
+ const c=state.characters[id];
+ if(!(state.items[key]>0)||!c)return {allowed:false};
+ if(ITEMS[key]?.gemType65)return {allowed:false,message:'Use combat gems from Items during battle.'};
+ const s=stats(id);
+ if(key==='revive')return c.hp<=0?{allowed:true}:{allowed:false,message:'Choose a fallen ally for this draught.'};
+ if(key==='herb')return c.hp>0&&c.hp<s.hp?{allowed:true}:{allowed:false,message:c.hp<=0?'Use a revival draught first.':'HP is already full.'};
+ if(key==='ether')return c.mp<s.mp?{allowed:true}:{allowed:false,message:'MP is already full.'};
+ return {allowed:false};
+}
+function useItem(key,id,inBattle=false){
+ const eligibility=itemUseEligibility(key,id);
+ if(!eligibility.allowed){if(eligibility.message)toast(eligibility.message);return false;}
+ const c=state.characters[id],s=stats(id);
+ if(key==='revive')c.hp=Math.round(s.hp*.5);
+ if(key==='herb')c.hp=Math.min(s.hp,c.hp+90);
+ if(key==='ether')c.mp=Math.min(s.mp,c.mp+30);
+ state.items[key]--;toast(ITEMS[key].name+' used on '+CAST[id].name+'.');updateHUD();if(!inBattle)autoSave();return true;
+}
 function equipItem(key){const id=menu.selected,it=ITEMS[key],c=state.characters[id];if(!it.slot||!(state.items[key]>0)&&c.gear[it.slot]!==key)return;if(c.gear[it.slot]===key){c.gear[it.slot]=null;state.items[key]++;}else{if(c.gear[it.slot])state.items[c.gear[it.slot]]=(state.items[c.gear[it.slot]]??0)+1;c.gear[it.slot]=key;state.items[key]--;}renderMenu();autoSave();}
 function saveSettings(){try{localStorage.setItem('elyndor-settings-v3',JSON.stringify(state.settings));}catch{toast('Settings could not be stored in this browser.');}}
 function loadSettings(){try{const s=JSON.parse(localStorage.getItem('elyndor-settings-v3')??'null');if(s)Object.assign(state.settings,s);}catch{}}

@@ -119,11 +119,16 @@ function decorateSkillName65(button,id,type){
  const limitArt={bren:'radiantPride',soren:'wolfAscendant'};
  const art=button.dataset.brenSkill??(button.dataset.action==='limit'?limitArt[id]:id==='soren'&&Number(button.dataset.skill)===SOREN_IRON_HOWL?'ironHowl':null);
  const source=assets.combatSkillArt65?.[art];
+ const tile=document.createElement('span'), size=combatStatusIconSize65(), innerSize=size-4;
+ tile.className='skill-icon-tile65 combat-effect-tile65';
+ tile.style.setProperty('--skill-tile65',size+'px');
+ tile.style.setProperty('--skill-glyph65',innerSize+'px');
+ tile.setAttribute('aria-hidden','true');
  if(source){
-  const image=document.createElement('img');image.className='skill-art65';image.src=source;image.alt='';group.append(image);
+  const image=document.createElement('img');image.className='skill-art65';image.src=source;image.alt='';tile.append(image);
  }
- else if(type)group.innerHTML=icon65(type,22);
- group.append(label);
+ else tile.innerHTML=icon65(type??basicType65(id),innerSize);
+ group.append(tile,label);
 }
 function decorateCommands65(){
  if(!battle)return;const id=currentFighter(),commands=$('#commands');

@@ -47,7 +47,10 @@ body.combat-ui65 #battle-party .party-effects65 {
 }
 body.combat-ui65 #battle-party .party-effects65 .status-slot65 {
   appearance:none;min-width:0;min-height:0;margin:0;padding:0;
-  border:0;background:#102331;box-shadow:0 0 0 1px #b2966077,0 2px 4px #0009;
+  border:0;
+}
+body.combat-ui65 #battle-hud .combat-effect-tile65 {
+  border-radius:4px;background:#102331;box-shadow:0 0 0 1px #b2966077,0 2px 4px #0009;
 }
 body.combat-ui65 #battle-party .party-effects65 .status-slot65>b {right:0;bottom:0;min-width:14px;font-size:10px;line-height:12px}
 body.combat-ui65.mobile-combat69 #battle-party .party-effects65 {gap:3px;padding-inline:1px}
@@ -123,8 +126,15 @@ body.combat-ui65 #battle-hud #commands .skill-name65 {
 body.combat-ui65 #battle-hud #commands .skill-name65>.command-label65 {
   margin:0;text-align:start;line-height:1.15;
 }
-body.combat-ui65 #battle-hud #commands .skill-name65>:is(.skill-art65,.combat-icon65) {
-  display:block;width:22px;height:22px;flex:0 0 22px;object-fit:contain;
+body.combat-ui65 #battle-hud #commands .skill-icon-tile65 {
+  display:grid;place-items:center;align-self:center;overflow:hidden;
+  width:var(--skill-tile65);height:var(--skill-tile65);flex:0 0 var(--skill-tile65);
+}
+body.combat-ui65 #battle-hud #commands .skill-icon-tile65 .skill-art65 {
+  display:block;width:var(--skill-glyph65);height:var(--skill-glyph65);object-fit:contain;object-position:center;
+}
+body.combat-ui65 #battle-hud #commands .skill-icon-tile65 .combat-icon65 {
+  --icon-size65:var(--skill-glyph65)!important;display:block;flex:none;
 }
 body.combat-ui65 #battle-hud #commands [data-skill]>small {
   min-width:0;white-space:normal;

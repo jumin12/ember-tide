@@ -2,6 +2,17 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.66 — Journey menus, torn-paper journal, and combat icons
+
+November 30, 2026
+
+- World Map, Journal, Inventory, Party, Equipment, and Settings share a navy layout with gold trim, clear selection highlights, and prompts for keyboard, touch, and controller.
+- Journal location images have torn-paper edges. Track the main quest or accepted local requests from the Journal.
+- Open equipped slots directly from Party, compare gear against current stats, and join or replace reserve members. Inventory explains when a supply cannot be used on the selected recipient.
+- Combat skills and party status effects use matching icon tiles, sized at 32 px on desktop and 22 px on mobile. The approved skill artwork and remaining status turns remain visible.
+
+[Compare all six menus](elyndor/previews/release-v166/journey-menus-before-after.jpg) · [Journal paper close-up](elyndor/previews/release-v166/journal-paper-before-after.jpg)
+
 ## Alpha Version 1.65 — Interior framing, skill artwork, and status icons
 
 November 30, 2026
