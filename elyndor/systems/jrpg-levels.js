@@ -102,7 +102,7 @@ groundAt=function(x,z,...args){
  if(p.theme==='city'||p.theme==='orchard')return authoredGroundBefore46(x,z,...args)+relief;
  const main=p.courts[0];let level=authoredGroundLevels46.get(activeScene.key);if(level===undefined){level=authoredGroundBefore46(main[0],main[1]);authoredGroundLevels46.set(activeScene.key,level);}
  let distance=Infinity;for(const[cx,cz,r]of p.courts)distance=Math.min(distance,Math.hypot(x-cx,z-cz)-r);
- for(const route of [...p.routes,...p.loops??[]])for(let i=1;i<route.length;i++)distance=Math.min(distance,segmentDistance(x,z,route[i-1],route[i])-6.2);
+ for(const route of [...p.routes,...p.loops??[]])for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],lim=distance+6.201;if((a[0]!==b[0]||a[1]!==b[1])&&(x<Math.min(a[0],b[0])-lim||x>Math.max(a[0],b[0])+lim||z<Math.min(a[1],b[1])-lim||z>Math.max(a[1],b[1])+lim))continue;distance=Math.min(distance,segmentDistance(x,z,a,b)-6.2);}
  const target=level+clamp((z-main[1])*.018+(x-main[0])*.008,-2,2),centre=Math.hypot(x-main[0],z-main[1]);const flattened=mix(target,level,1-smooth(main[2]-3,main[2]+3,centre)),blend=smooth(0,13,distance);return relief+(blend===0?flattened:mix(flattened,authoredGroundBefore46(x,z,...args),blend));
 };
 // The woodland brook runs beside the inbound road. The orchard road stays on dry land.

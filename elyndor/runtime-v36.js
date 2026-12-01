@@ -160,7 +160,7 @@ function pinPrograms36(){for(const program of renderer.info.programs??[]){if(sce
 const audio36={ready:false,voices:false,shortEffects:0,decoded:0,bytes:0};
 function embeddedBlob36(source,type){const raw=atob(source.slice(source.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);audio36.bytes+=bytes.length;return URL.createObjectURL(new Blob([bytes],{type}));}
 async function prepareSounds36(){
- if(!audio36.voices){const entries=Object.entries(assets.voices??{});for(let i=0;i<entries.length;i++){const[key,source]=entries[i];if(source.startsWith('data:'))assets.voices[key]=embeddedBlob36(source,'audio/ogg');if(i%24===0){setLoadStage36(.345+.004*(i+1)/entries.length,'Preparing voices · '+(i+1)+' / '+entries.length);await yieldLoad36();}}audio36.voices=true;}
+ if(!audio36.voices){const entries=Object.entries(assets.voices??{}).filter(([,source])=>source.startsWith('data:'));for(let i=0;i<entries.length;i++){const[key,source]=entries[i];assets.voices[key]=embeddedBlob36(source,'audio/ogg');if(i%24===0){setLoadStage36(.345+.004*(i+1)/entries.length,'Preparing voices · '+(i+1)+' / '+entries.length);await yieldLoad36();}}audio36.voices=true;}
  if(audio36.ready)return;try{if(!ambience)ambience=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});}catch{audio36.unavailable=true;return;}
  // Prime navigation and first footsteps. Other effects already decode on demand
  // and warm after audio unlock, without blocking the opening village.

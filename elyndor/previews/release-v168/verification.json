@@ -1,0 +1,52 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8658369,
+    "sha256": "8a7110c985a89742f07055ee42fe363ca91992460d4122859f83ed9c14e01ad4",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "previousRelease": "adaa693af650a56229a677f786f9bd732f464ec1",
+  "verifiedGameplaySha256": "2f48d2a36bbd00a9b3edfd0aa161b7a016c6611f87d6a18132b070b703178733",
+  "checks": {
+    "pointsOfInterest": {
+      "desktop": [
+        "Brookstead",
+        "Fern Hollow",
+        "Fern Hollow remnant",
+        "Highmere",
+        "Alderbridge",
+        "Alderbridge patrol route",
+        "Alderbridge remnant",
+        "Royal relief station",
+        "Nearby network site",
+        "Northern Pass",
+        "Fern Hollow Elder Light",
+        "Alderbridge Elder Light",
+        "Station Elder Light terrace",
+        "Network clearing · Elder Light",
+        "Valenne coastal harbor"
+      ],
+      "phone": [
+        "Brookstead",
+        "Fern Hollow",
+        "Fern Hollow remnant",
+        "Highmere",
+        "Alderbridge",
+        "Alderbridge patrol route",
+        "Alderbridge remnant",
+        "Royal relief station",
+        "Nearby network site",
+        "Northern Pass",
+        "Fern Hollow Elder Light",
+        "Alderbridge Elder Light",
+        "Station Elder Light terrace",
+        "Network clearing · Elder Light",
+        "Valenne coastal harbor"
+      ]
+    },
+    "reflectionCameraCut": true,
+    "newGameAndWalking": true,
+    "phoneTiming": "Chrome emulation on the desktop test PC. Later runs coincided with CPU saturation."
+  }
+}

@@ -1,0 +1,936 @@
+{
+  "version": "after",
+  "profile": "phone",
+  "coverage": "all",
+  "devices": [
+    {
+      "device": "phone",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "coldTitle": {
+        "readyMs": 81978,
+        "requests": 224,
+        "bodyBytes": 39396206
+      },
+      "locations": [
+        {
+          "key": "brookstead",
+          "name": "Brookstead",
+          "visit": "first",
+          "ms": 23524,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 20032
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 4784
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 2564
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 2
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1121
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 448
+        },
+        {
+          "key": "fern",
+          "name": "Fern Hollow",
+          "visit": "first",
+          "ms": 39294,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 24766
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 4657
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 12013
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 2
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 4423
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 560
+        },
+        {
+          "key": "depths",
+          "name": "Fern Hollow remnant",
+          "visit": "first",
+          "ms": 8617,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 3755
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 38
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 4249
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 0
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 3777
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 245
+        },
+        {
+          "key": "highmere",
+          "name": "Highmere",
+          "visit": "first",
+          "ms": 27111,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 16394
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 2944
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 9031
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 4
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1762
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 963
+        },
+        {
+          "key": "alder",
+          "name": "Alderbridge",
+          "visit": "first",
+          "ms": 26776,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 13758
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 3678
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 11258
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 2
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 3913
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 706
+        },
+        {
+          "key": "patrol",
+          "name": "Alderbridge patrol route",
+          "visit": "first",
+          "ms": 13216,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 5262
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 1271
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 7260
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 5390
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 767
+        },
+        {
+          "key": "alderRemnant",
+          "name": "Alderbridge remnant",
+          "visit": "first",
+          "ms": 20835,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 15803
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 2860
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 4289
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 2165
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 493
+        },
+        {
+          "key": "relief",
+          "name": "Royal relief station",
+          "visit": "first",
+          "ms": 9115,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 5989
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 1117
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 2234
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 42
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1858
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 535
+        },
+        {
+          "key": "nearbySite",
+          "name": "Nearby network site",
+          "visit": "first",
+          "ms": 6907,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 4786
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 517
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 1571
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1286
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 602
+        },
+        {
+          "key": "snow",
+          "name": "Northern Pass",
+          "visit": "first",
+          "ms": 4943,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 3181
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 691
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 1184
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 828
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 514
+        },
+        {
+          "key": "fernClearing",
+          "name": "Fern Hollow Elder Light",
+          "visit": "first",
+          "ms": 6506,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 4507
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 885
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 1440
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1144
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 579
+        },
+        {
+          "key": "alderClearing",
+          "name": "Alderbridge Elder Light",
+          "visit": "first",
+          "ms": 9836,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 5368
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 1195
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 3896
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 252
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1683
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 620
+        },
+        {
+          "key": "reliefClearing",
+          "name": "Station Elder Light terrace",
+          "visit": "first",
+          "ms": 8357,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 7191
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 1669
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 565
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 320
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 635
+        },
+        {
+          "key": "siteClearing",
+          "name": "Network clearing · Elder Light",
+          "visit": "first",
+          "ms": 6455,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 4531
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 768
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 1288
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1077
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 763
+        },
+        {
+          "key": "harbor",
+          "name": "Valenne coastal harbor",
+          "visit": "first",
+          "ms": 13737,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 7152
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 237
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 5247
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 2
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 3879
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 863
+        },
+        {
+          "key": "overworld",
+          "name": "Valenne overworld",
+          "visit": "first",
+          "ms": 23970,
+          "parts": {
+            "worldData": {
+              "calls": 1,
+              "ms": 127
+            },
+            "build": {
+              "calls": 1,
+              "ms": 18325
+            },
+            "finishWorld": {
+              "calls": 3,
+              "ms": 4916
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 4895
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 44
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 3641
+            }
+          },
+          "scene": "overworld",
+          "deferred": null,
+          "geometries": 804
+        },
+        {
+          "key": "brookstead",
+          "name": "Brookstead",
+          "visit": "return",
+          "ms": 30325,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 25231
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 7192
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 4371
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 3
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 257
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 1224
+        },
+        {
+          "key": "brookInn",
+          "name": "The Lantern Inn",
+          "visit": "first",
+          "ms": 3246,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 481
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 0
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 2238
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 3
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 1770
+            }
+          },
+          "scene": "interior",
+          "deferred": null,
+          "geometries": 1250
+        }
+      ],
+      "frames": {
+        "Brookstead": {
+          "fps": 19.776698542915057,
+          "p95": 121.79999995231628,
+          "frames": 79,
+          "mirrorPasses": 49,
+          "mirrorInfo": {
+            "frame": 73,
+            "passes": 1,
+            "levels": [
+              {
+                "role": "reservoir",
+                "frame": 71,
+                "level": 4.68,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "millrace",
+                "frame": 72,
+                "level": 1.55,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "lowerBrook",
+                "frame": 73,
+                "level": -1.4,
+                "width": 408,
+                "height": 883
+              }
+            ],
+            "perPresentedFrame": false,
+            "shadowFrame": 47
+          },
+          "newPrograms": 0,
+          "playerStart": [
+            -141,
+            122
+          ],
+          "playerEnd": [
+            -141,
+            122
+          ],
+          "buffer": [
+            1170,
+            2532
+          ],
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "Brookstead-walking": {
+          "fps": 11.763011331170013,
+          "p95": 185.09999990463257,
+          "frames": 49,
+          "mirrorPasses": 38,
+          "mirrorInfo": {
+            "frame": 142,
+            "passes": 1,
+            "levels": [
+              {
+                "role": "reservoir",
+                "frame": 142,
+                "level": 4.68,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "fountain",
+                "frame": 141,
+                "level": 4.56,
+                "width": 408,
+                "height": 883
+              }
+            ],
+            "perPresentedFrame": false,
+            "shadowFrame": 93
+          },
+          "newPrograms": 0,
+          "playerStart": [
+            -136.1768513145438,
+            121.5964696318942
+          ],
+          "playerEnd": [
+            -118.09004374408303,
+            120.08323075149742
+          ],
+          "buffer": [
+            1170,
+            2532
+          ],
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "Valenne": {
+          "fps": 20.914602622081457,
+          "p95": 144.70000004768372,
+          "frames": 89,
+          "mirrorPasses": 35,
+          "mirrorInfo": {
+            "frame": 222,
+            "passes": 1,
+            "levels": [
+              {
+                "role": "ocean",
+                "frame": 221,
+                "level": -1.4,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "river",
+                "frame": 222,
+                "level": -0.46499999999999997,
+                "width": 408,
+                "height": 883
+              }
+            ],
+            "perPresentedFrame": false,
+            "shadowFrame": 137
+          },
+          "newPrograms": 0,
+          "playerStart": [
+            -105,
+            8
+          ],
+          "playerEnd": [
+            -105,
+            8
+          ],
+          "buffer": [
+            1170,
+            2532
+          ],
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "errors": []
+    }
+  ]
+}

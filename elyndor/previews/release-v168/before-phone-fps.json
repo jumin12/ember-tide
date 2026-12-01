@@ -1,0 +1,159 @@
+{
+  "version": "before",
+  "profile": "phone",
+  "coverage": "fps",
+  "devices": [
+    {
+      "device": "phone",
+      "viewport": [
+        390,
+        844,
+        3
+      ],
+      "coldTitle": {
+        "readyMs": 39974,
+        "requests": 239,
+        "bodyBytes": 43918417
+      },
+      "locations": [
+        {
+          "key": "brookstead",
+          "name": "Brookstead",
+          "visit": "first",
+          "ms": 15725,
+          "parts": {
+            "build": {
+              "calls": 1,
+              "ms": 11724
+            },
+            "arrival": {
+              "calls": 2,
+              "ms": 0
+            },
+            "finishWorld": {
+              "calls": 2,
+              "ms": 3024
+            },
+            "graphics": {
+              "calls": 1,
+              "ms": 3315
+            },
+            "spriteWait": {
+              "calls": 1,
+              "ms": 0
+            },
+            "surface": {
+              "calls": 1,
+              "ms": 1
+            },
+            "audio": {
+              "calls": 1,
+              "ms": 0
+            },
+            "compile": {
+              "calls": 1,
+              "ms": 2134
+            }
+          },
+          "scene": "poi",
+          "deferred": null,
+          "geometries": 448
+        }
+      ],
+      "frames": {
+        "Brookstead": {
+          "fps": 19.43489310762609,
+          "p95": 79.70000004768372,
+          "frames": 78,
+          "mirrorPasses": 237,
+          "mirrorInfo": {
+            "frame": 104,
+            "passes": 3,
+            "levels": [
+              {
+                "role": "reservoir",
+                "frame": 104,
+                "level": 4.68,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "millrace",
+                "frame": 104,
+                "level": 1.55,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "lowerBrook",
+                "frame": 104,
+                "level": -1.4,
+                "width": 408,
+                "height": 883
+              }
+            ],
+            "perPresentedFrame": true,
+            "shadowFrame": 68
+          },
+          "newPrograms": 0,
+          "playerStart": [
+            -141,
+            122
+          ],
+          "playerEnd": [
+            -141,
+            122
+          ],
+          "buffer": [
+            1170,
+            2532
+          ],
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        "Brookstead-walking": {
+          "fps": 21.05054607605485,
+          "p95": 58.200000047683716,
+          "frames": 85,
+          "mirrorPasses": 204,
+          "mirrorInfo": {
+            "frame": 222,
+            "passes": 2,
+            "levels": [
+              {
+                "role": "reservoir",
+                "frame": 222,
+                "level": 4.68,
+                "width": 408,
+                "height": 883
+              },
+              {
+                "role": "fountain",
+                "frame": 222,
+                "level": 4.56,
+                "width": 408,
+                "height": 883
+              }
+            ],
+            "perPresentedFrame": true,
+            "shadowFrame": 150
+          },
+          "newPrograms": 0,
+          "playerStart": [
+            -135.2999151899154,
+            121.52310047405678
+          ],
+          "playerEnd": [
+            -108.55336338874918,
+            119.28534116001549
+          ],
+          "buffer": [
+            1170,
+            2532
+          ],
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        }
+      },
+      "errors": []
+    }
+  ]
+}

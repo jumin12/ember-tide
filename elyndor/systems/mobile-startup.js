@@ -46,38 +46,57 @@ function trimSprites116(){
  for(const[id,image]of Object.entries(spriteImages))if(!keep.has(id)&&image!==startup116.placeholder){image.src='';delete spriteImages[id];startup116.decoded.delete(id);startup116.evictions++;}
 }
 const graphicsBefore116=prepareGameplayGraphics;
+const preparedWorlds116=new WeakSet();
 prepareGameplayGraphics=async function(...args){
  // A cached POI can restore its actors without calling createActor again.
+ const prepared=preparedWorlds116.has(world)&&loading36.readyWorld===world;
  await Promise.all([...new Set(actors.filter(a=>a.mesh?.parent).map(a=>a.visualId??a.id))].map(ensureSprite116));await settleSprites116();trimSprites116();
  // Render only the destination being entered. Legacy warmup also builds an
  // unused continent and compiles every offscreen/battle geometry variation.
  if(!loading36.active)beginLoad36();setLoadStage36(.72,'Preparing this location…');await yieldLoad36();
- prepareSurface67();finishWorld102();completeArrival70();updateWorldWeather15(true);ensureCombatPointer15();initPixelRelease();
+ prepareSurface67();if(!prepared)finishWorld102();completeArrival70();updateWorldWeather15(true);ensureCombatPointer15();initPixelRelease();
  await prepareSounds36();updateCamera(1,true);updateLighting();updateRenderBudget(true);
  settleArrival28(false);settleRequestTargets68();fitVisibleShadows();
- await compileVisible136();
+ if(!prepared)await compileVisible136();
  loading36.presentingDestination=true;
  try{renderBeforeLoadingGate();}finally{loading36.presentingDestination=false;}
  pinPrograms36();
  const gl=renderer.getContext(),fence=gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE,0),deadline=performance.now()+2000;
  if(fence){gl.flush();try{while(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED&&performance.now()<deadline&&!gl.isContextLost())await yieldLoad36();}finally{gl.deleteSync(fence);}}
  if(gl.isContextLost())throw Error('Graphics memory was exhausted. Reload to retry.');
- loading36.readyWorld=world;transitionGraphics64.ready=true;setLoadStage36(.99,'Ready');await yieldLoad36();finishLoad36();return;
+ loading36.readyWorld=world;preparedWorlds116.add(world);transitionGraphics64.ready=true;setLoadStage36(.99,'Ready');await yieldLoad36();finishLoad36();return;
 };
 // Select each roster once. Decode before silhouette-based formation; the
 // battle constructor later consumes that same selection without another roll.
 const rosterBefore116=encounterRoster;
 encounterRoster=function(kind,...args){const q=startup116.roster;if(q?.kind===kind){startup116.roster=null;return rank87.roster=q.rows;}return rosterBefore116(kind,...args);};
 const beginBattleBefore116=beginBattle;
+let brenEffectsLoad116=null,brenEffectsReady116=false;
+function prepareBrenEffects116(){
+ if(brenEffectsLoad116)return brenEffectsLoad116;
+ const effects=Object.entries(assets.images).filter(([key])=>key.startsWith('brenFx_')&&!textures[key]);
+ const task=(async()=>{
+  for(let i=0;i<effects.length;i+=4)await Promise.all(effects.slice(i,i+4).map(async([key,url])=>{
+   const texture=new THREE.Texture(await loadImage116(url,key));
+   texture.colorSpace=THREE.SRGBColorSpace;texture.magFilter=THREE.NearestFilter;
+   texture.minFilter=THREE.LinearMipmapLinearFilter;texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+   texture.anisotropy=4;texture.needsUpdate=true;textures[key]=texture;
+  }));
+  brenEffectsReady116=true;
+ })();
+ brenEffectsLoad116=task;
+ task.catch(()=>{if(brenEffectsLoad116===task)brenEffectsLoad116=null;});
+ return task;
+}
 beginBattle=function(kind,...args){
  if(battle||gameLoading||startup116.battleTask||encounter53.phase!=='idle'||sceneSwitchPending||poiFade.active||dialogue||eventAction||transition||restoration)return beginBattleBefore116(kind,...args);
  const rows=rosterBefore116(kind),ids=[...new Set([...rows.map(q=>q[0]),...rows.map(q=>assets.sprites[q[0]+'Battle35']?q[0]+'Battle35':q[0]),...state.members.map(id=>id+'Ascended').filter(id=>assets.sprites[id])])];
  startup116.roster={kind,rows};
- const missing=ids.filter(id=>!spriteReady116(id));if(!missing.length)return beginBattleBefore116(kind,...args);
+ const missing=ids.filter(id=>!spriteReady116(id));if(!missing.length&&brenEffectsReady116)return beginBattleBefore116(kind,...args);
  // Keep the scripted combat handoff covered too, rather than exposing empty
  // canvases or computing a zero-width enemy footprint while its art loads.
  setJourneyLoading(true);setLoadStage36(.5,'Preparing the encounter…');
- startup116.battleTask=Promise.all(missing.map(ensureSprite116)).then(()=>{setJourneyLoading(false);return beginBattleBefore116(kind,...args);}).catch(e=>{setJourneyLoading(false);$('#fatal-text').textContent=e.message;$('#fatal').classList.remove('hidden');startup116.roster=null;}).finally(()=>startup116.battleTask=null);
+ startup116.battleTask=Promise.all([prepareBrenEffects116(),...missing.map(ensureSprite116)]).then(()=>{setJourneyLoading(false);return beginBattleBefore116(kind,...args);}).catch(e=>{setJourneyLoading(false);$('#fatal-text').textContent=e.message;$('#fatal').classList.remove('hidden');startup116.roster=null;}).finally(()=>startup116.battleTask=null);
  return startup116.battleTask;
 };
 const coverBefore116=advanceEncounterCover53;

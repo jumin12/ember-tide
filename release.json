@@ -1,26 +1,37 @@
 {
-  "release": "elyndor-alpha-1.67-mobile-ui-2026-12-01",
-  "version": "Alpha Version 1.67",
+  "release": "elyndor-alpha-1.68-performance-2026-12-01",
+  "version": "Alpha Version 1.68",
   "game": "The Last Light of Elyndor",
   "artifact": {
     "file": "index.html",
-    "bytes": 8646353,
-    "sha256": "de801944b3b89e5f7ba0b0955c6882434d4dc60d46882c4f9a80bc89ff99f54d",
+    "bytes": 8658369,
+    "sha256": "8a7110c985a89742f07055ee42fe363ca91992460d4122859f83ed9c14e01ad4",
     "offline": false,
     "delivery": "HTML and same-origin native runtime assets"
   },
   "githubHistory": {
     "firstCommit": "8a061609410b54af58775c8bbeaab15981a55acc",
     "firstDate": "2026-10-22",
-    "previousRelease": "db3b9b4d8859bebbbd563617732ca6446614c71b"
+    "previousRelease": "adaa693af650a56229a677f786f9bd732f464ec1"
   },
   "changes": [
-    "Phone layouts keep movement, Sprint, and the minimap along the edges in portrait and landscape. Nearby actions appear in range. Status shows live party HP and MP, the full objective, time, weather, and the guide.",
-    "Title actions fit on short screens, inventory items appear sooner, and tapping an item opens its details. In battle, the timing control sits by the right thumb, clear of enemy cards.",
-    "RE-228 removes the dark box behind party selectors in Equipment, Inventory, Party, and Abilities. The gold selection line and blue keyboard and controller focus remain visible.",
-    "RE-229 gives the exploration HUD navy panels and gold trim indoors and outside. The minimap opens the local map on the first tap. The full world atlas loads when requested."
+    "Brookstead keeps live reflections and animated ripples. Each water level refreshes on a budget, and reflections update after camera cuts and resizes.",
+    "Startup loads fewer assets by preparing Bren’s effect textures at the first encounter. Ground texture uploads can begin together.",
+    "Terrain and route preparation reuse exact height and road queries. Recently visited outdoor locations can reopen from a bounded cache, which clears when relevant story or graphics settings change.",
+    "All 15 points of interest opened in desktop and phone emulation. Startup and Brookstead frame rates improved in the focused tests. First-visit timings on phones varied in the longer sweep."
   ],
   "releaseNotes": [
+    {
+      "version": "Alpha Version 1.68",
+      "date": "December 1, 2026",
+      "title": "Smoother water and faster scene preparation",
+      "items": [
+        "Brookstead keeps live reflections and animated ripples. Each water level refreshes on a budget, and reflections update after camera cuts and resizes.",
+        "Startup loads fewer assets by preparing Bren’s effect textures at the first encounter. Ground texture uploads can begin together.",
+        "Terrain and route preparation reuse exact height and road queries. Recently visited outdoor locations can reopen from a bounded cache, which clears when relevant story or graphics settings change.",
+        "All 15 points of interest opened in desktop and phone emulation. Startup and Brookstead frame rates improved in the focused tests. First-visit timings on phones varied in the longer sweep."
+      ]
+    },
     {
       "version": "Alpha Version 1.67",
       "date": "December 1, 2026",
@@ -1186,9 +1197,9 @@
     "spriteLighting": "Coherent party and NPC canopy reception outside combat; original art and sampling retained"
   },
   "previousPublishedRelease": {
-    "version": "Alpha Version 1.66",
-    "commit": "db3b9b4d8859bebbbd563617732ca6446614c71b",
-    "sha256": "a78897cf755d54b680295dcbb687357265979534c70a2976313e2fb83067fcb1"
+    "version": "Alpha Version 1.67",
+    "commit": "adaa693af650a56229a677f786f9bd732f464ec1",
+    "sha256": "de801944b3b89e5f7ba0b0955c6882434d4dc60d46882c4f9a80bc89ff99f54d"
   },
   "housing": {
     "maximumOwnedHomes": 1,
@@ -1234,8 +1245,8 @@
     "allAbilityPreviews": true
   },
   "validation": {
-    "file": "elyndor/previews/release-v167/verification.json",
-    "sha256": "89ab8c598170632cb19c47bf3e3a4d5202e3d1fd633598fc8e38f8ae768031a2",
+    "file": "elyndor/previews/release-v168/verification.json",
+    "sha256": "29d0e08a1239675dbb78374dcb5ea01981ed9df76fc0ce9f41e295e63cd3051e",
     "finalRelease": "PASS",
     "desktopAndPhone": true
   }

@@ -9,21 +9,41 @@ function warmupRenderTarget(source){
  return new THREE.WebGLRenderTarget(2,2,{type:t.type,format:t.format,colorSpace:t.colorSpace,samples:source.samples});
 }
 async function compileVisible136(){
- if(!renderer.compileAsync)return;
- // Compile against the real HDR target. Compiling against the screen creates
- // a different colour-output program and blocks again on the first draw.
- const target=renderer.getRenderTarget(),clip=renderer.clippingPlanes,visible=new THREE.Group(),empty=new THREE.Scene();
- visible.traverse=fn=>scene.traverseVisible(o=>{if(o.layers.test(camera.layers))fn(o);});visible.traverseVisible=()=>{};
- const hasMirror=water?.visible||world?.userData.waterPools?.some(p=>p.visible);
- const colour=warmupRenderTarget(post.target),mirror=hasMirror?warmupRenderTarget(reflectionTarget):null;
- try{
-  if(mirror){
-   renderer.setRenderTarget(mirror);renderer.clippingPlanes=[new THREE.Plane(V3(0,1,0),-water.position.y-.015)];
-   // An empty draw sets Three's clipping state without linking world shaders.
-   renderer.render(empty,camera);await renderer.compileAsync(visible,camera,scene);
+ if(!renderer.compile)return;
+ const target=renderer.getRenderTarget(),clip=renderer.clippingPlanes,empty=new THREE.Scene(),stage=new THREE.Group();
+ const mainFrustum=new THREE.Frustum(),matrix=new THREE.Matrix4();
+ const objects=[],programs=new Set(),leaves=new Set(perf.plants);
+ scene.updateMatrixWorld();camera.updateMatrixWorld();
+ mainFrustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ scene.traverseVisible(o=>{if(o.material&&o.layers.test(camera.layers))objects.push(o);});
+ const within=(o,frustum)=>!o.frustumCulled||(o.isSprite?frustum.intersectsSprite(o):frustum.intersectsObject(o));
+ const visibleWater=[water,...world?.userData.waterPools??[]].filter(o=>o?.visible&&(
+  (o===water?world.userData.waterPatches:o.userData.poolPatches)?.some(box=>mainFrustum.intersectsBox(box))||within(o,mainFrustum)));
+ const colour=warmupRenderTarget(post.target),mirror=visibleWater.length?warmupRenderTarget(reflectionTarget):null;
+ const queue=(view,buffer,planes,accept)=>{
+  renderer.setRenderTarget(buffer);renderer.clippingPlanes=planes;
+  // Enter the correct HDR and clipping state while rendering no geometry.
+  renderer.render(empty,view);
+  stage.traverse=fn=>{for(const object of objects)if(accept(object))fn(object);};
+  for(const material of renderer.compile(stage,view,scene)){
+   const program=renderer.properties.get(material).currentProgram;
+   if(program)programs.add(program);
   }
-  renderer.clippingPlanes=clip;renderer.setRenderTarget(colour);renderer.render(empty,camera);
-  await renderer.compileAsync(visible,camera,scene);
+ };
+ try{
+  // Warm the main material families throughout the playable scene. On a
+  // narrow mobile view, the first step can expose a whole new set of meshes.
+  queue(camera,colour,clip,()=>true);
+  if(mirror){
+   const plane=setWaterMirrorCamera(visibleWater[0].position.y);
+   queue(reflectionCamera,mirror,plane?[...clip,plane]:clip,o=>!o.userData.water62&&!leaves.has(o));
+  }
+  // Poll the captured programs for both passes together. The material's
+  // currentProgram changes between passes, but each program stays usable.
+  for(const program of renderer.info.programs??[])programs.add(program);
+  while([...programs].some(program=>program.isReady&&!program.isReady())&&!renderer.getContext().isContextLost()){
+   await new Promise(resolve=>setTimeout(resolve,10));
+  }
  }finally{renderer.clippingPlanes=clip;renderer.setRenderTarget(target);mirror?.dispose();colour.dispose();}
 }
 
@@ -53,6 +73,7 @@ loadAssets=async function(...args){const [result]=await Promise.all([assetLoadBe
 // Link only visible battle materials against their real HDR output. The old
 // full-scene compile also linked the hidden town with combat light counts.
 async function prepareBattlePrograms137(c){
+ const effects=prepareBrenEffects116();
  const old=renderer.getRenderTarget(),visible=new THREE.Group();
  visible.traverse=fn=>c.scene.traverseVisible(o=>{if(o.layers.test(camera.layers))fn(o);});visible.traverseVisible=()=>{};
  let ready;
@@ -61,7 +82,7 @@ async function prepareBattlePrograms137(c){
   if(renderer.compileAsync)ready=renderer.compileAsync(visible,camera,c.scene);
   else renderer.compile(visible,camera,c.scene);
  }finally{renderer.setRenderTarget(old);}
- await ready;
+ await Promise.all([ready,effects]);
 }
 const coverStartBefore137=startEncounterCover53;
 startEncounterCover53=function(phase,duration){

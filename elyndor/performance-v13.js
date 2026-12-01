@@ -1,10 +1,11 @@
 // Reuse exact-coordinate terrain queries during construction; live surfaces
 // continue to resolve bridge heights and the animated reservoir normally.
-const constructionCache={world:null,roads:new Map(),ground:new Map(),height:new Map(),bridges:-1,hits:0};
+// Exact (x,z) keys without number-to-string conversion; XZCache keeps the Map partition.
+const constructionCache={world:null,roads:new XZCache(),ground:new XZCache(),height:new XZCache(),bridges:-1,hits:0};
 function constructionContext(){if(constructionCache.world!==world){constructionCache.world=world;constructionCache.roads.clear();constructionCache.ground.clear();constructionCache.height.clear();constructionCache.bridges=-1;}return constructionCache;}
-const roadBeforeConstructionCache=roadInfo;roadInfo=function(x,z){const c=constructionContext(),key=x+','+z;if(c.roads.has(key)){c.hits++;return c.roads.get(key);}const value=roadBeforeConstructionCache(x,z);if(c.roads.size<50000)c.roads.set(key,value);return value;};
-const groundBeforeConstructionCache=groundAt;groundAt=function(x,z,...args){if(!sceneBuildFilter)return groundBeforeConstructionCache(x,z,...args);const c=constructionContext(),key=x+','+z;if(c.ground.has(key))return c.ground.get(key);const y=groundBeforeConstructionCache(x,z,...args);if(c.ground.size<160000)c.ground.set(key,y);return y;};
-const heightBeforeConstructionCache=heightAt;heightAt=function(x,z,...args){if(!sceneBuildFilter)return heightBeforeConstructionCache(x,z,...args);const c=constructionContext(),n=world?.userData.bridges?.length??0;if(n!==c.bridges){c.bridges=n;c.height.clear();}const key=x+','+z;if(c.height.has(key))return c.height.get(key);const y=heightBeforeConstructionCache(x,z,...args);if(c.height.size<160000)c.height.set(key,y);return y;};
+const roadBeforeConstructionCache=roadInfo;roadInfo=function(x,z){const c=constructionContext(),hit=c.roads.get(x,z);if(hit!==XZ_MISS){c.hits++;return hit;}const value=roadBeforeConstructionCache(x,z);if(c.roads.size<50000)c.roads.set(x,z,value);return value;};
+const groundBeforeConstructionCache=groundAt;groundAt=function(x,z,...args){if(!sceneBuildFilter)return groundBeforeConstructionCache(x,z,...args);const c=constructionContext(),hit=c.ground.get(x,z);if(hit!==XZ_MISS)return hit;const y=groundBeforeConstructionCache(x,z,...args);if(c.ground.size<160000)c.ground.set(x,z,y);return y;};
+const heightBeforeConstructionCache=heightAt;heightAt=function(x,z,...args){if(!sceneBuildFilter)return heightBeforeConstructionCache(x,z,...args);const c=constructionContext(),n=world?.userData.bridges?.length??0;if(n!==c.bridges){c.bridges=n;c.height.clear();}const hit=c.height.get(x,z);if(hit!==XZ_MISS)return hit;const y=heightBeforeConstructionCache(x,z,...args);if(c.height.size<160000)c.height.set(x,z,y);return y;};
 
 const buildBeforeConstructionRelease=buildWorld;buildWorld=function(...args){buildBeforeConstructionRelease(...args);constructionCache.ground.clear();constructionCache.height.clear();};
 

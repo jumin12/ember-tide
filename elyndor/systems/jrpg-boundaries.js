@@ -48,7 +48,7 @@ function boundaryField46(){
  const field={overworld,shapes:[],grid:new Map(),cell:overworld?32:16,bounds:[Infinity,-Infinity,Infinity,-Infinity],sealed:false,routeVersion51:overworld?51:null};
  const add=(a,b,r,source51='local')=>{const s={a,b,r,source51};field.shapes.push(s);const pad=r+22,c=field.cell;
   field.bounds[0]=Math.min(field.bounds[0],a[0]-r,b[0]-r);field.bounds[1]=Math.max(field.bounds[1],a[0]+r,b[0]+r);field.bounds[2]=Math.min(field.bounds[2],a[1]-r,b[1]-r);field.bounds[3]=Math.max(field.bounds[3],a[1]+r,b[1]+r);
-  for(let z=Math.floor((Math.min(a[1],b[1])-pad)/c);z<=Math.floor((Math.max(a[1],b[1])+pad)/c);z++)for(let x=Math.floor((Math.min(a[0],b[0])-pad)/c);x<=Math.floor((Math.max(a[0],b[0])+pad)/c);x++){const k=x+','+z;if(!field.grid.has(k))field.grid.set(k,[]);field.grid.get(k).push(s);}
+  for(let z=Math.floor((Math.min(a[1],b[1])-pad)/c);z<=Math.floor((Math.max(a[1],b[1])+pad)/c);z++)for(let x=Math.floor((Math.min(a[0],b[0])-pad)/c);x<=Math.floor((Math.max(a[0],b[0])+pad)/c);x++){const k=x*1048576+z;let list=field.grid.get(k);if(list===undefined)field.grid.set(k,list=[]);list.push(s);}
  };
  const line=(p,r,source51)=>{for(let i=1;i<p.length;i++)add(p[i-1],p[i],r,source51);};
  if(overworld){
@@ -68,7 +68,7 @@ function boundaryField46(){
   for(const o of interactables){if(o.type==='poiExit'||o.type==='location'||!Number.isFinite(o.x))continue;if(o.x<blueprint.core[0]-12||o.x>blueprint.core[1]+12||o.z<blueprint.core[2]-12||o.z>blueprint.core[3]+12)continue;connect(o.x,o.z,o.actor?6:5);}
   for(const g of world.userData.buildings??[])if(g.userData.authored46&&g.userData.footprint){const f=g.userData.footprint;connect(g.position.x,g.position.z,Math.hypot(f.w,f.d)*.5+3);}
  }
- field.distance=(x,z)=>{let best=-1e4;for(const s of field.grid.get(Math.floor(x/field.cell)+','+Math.floor(z/field.cell))??[]){const circle=s.a===s.b||s.a[0]===s.b[0]&&s.a[1]===s.b[1],d=circle?Math.hypot(x-s.a[0],z-s.a[1]):segmentDistance(x,z,s.a,s.b);best=Math.max(best,s.r-d);}return best;};
+ field.distance=(x,z)=>{let best=-1e4;for(const s of field.grid.get(Math.abs(z/field.cell)<524287?Math.floor(x/field.cell)*1048576+Math.floor(z/field.cell):NaN)??[]){const circle=s.a===s.b||s.a[0]===s.b[0]&&s.a[1]===s.b[1],d=circle?Math.hypot(x-s.a[0],z-s.a[1]):segmentDistance(x,z,s.a,s.b);best=Math.max(best,s.r-d);}return best;};
  if(!overworld&&['highmere','fern','alder','harbor','depths'].includes(key)){
   const paths=field.distance,b=blueprint.core,sceneBox=activeScene.bounds;
   const outer=world.userData.levelBoundary39??levels39.plans.get(key);

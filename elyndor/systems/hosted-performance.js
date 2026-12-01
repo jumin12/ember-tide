@@ -15,13 +15,14 @@ async function prepareGpuArrays138(){
  gpuDelivery138.promise=(async()=>{
   const config=assets.gpu138,{KTX2Loader}=await import('./'+config.loader),loader=new KTX2Loader().setTranscoderPath(config.transcoder).setWorkerLimit(mobileStartup116()?1:2).detectSupport(renderer);
   gpuDelivery138.loader=loader;const tier=mobileStartup116()?'mobile':'desktop';
-  for(const [name,row]of Object.entries(config.arrays)){
+  const uploads=await Promise.allSettled(Object.entries(config.arrays).map(async([name,row])=>{
    const meta=row[tier],texture=await loader.loadAsync(meta.url);
    texture.colorSpace=row.data?THREE.NoColorSpace:THREE.SRGBColorSpace;
    texture.wrapS=texture.wrapT=name==='leaves'?THREE.ClampToEdgeWrapping:THREE.RepeatWrapping;
    texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());texture.userData={pinnedMap17:true,shared138:true,array138:name};pinMapResource17(texture);
    gpuDelivery138.arrays[name]=texture;gpuDelivery138.bytes+=meta.bytes;
-  }
+  }));
+  for(const upload of uploads)if(upload.status==='rejected')throw upload.reason;
   return true;
  })().catch(error=>{
   delivery138.errors.push(error.message);
@@ -96,24 +97,6 @@ contactSeat133=function(a,size){
  return a.contactSeat133={world,x:p.x,z:p.z,size,y:y+.045,sx:clamp(sx,-.9,.9),sz:clamp(sz,-.9,.9)};
 };
 
-// Keep sharp, live mirrors without re-drawing every river level on every
-// simulation step. Camera cuts invalidate immediately; walking, ripples and
-// actors refresh at a bounded cadence. Reflection matrices are retained with
-// their exact image, and scene/light changes always force a fresh capture.
-const mirrors138={world:null,at:-Infinity,camera:V3(),rotation:new THREE.Quaternion(),projection:new THREE.Matrix4(),resizes:-1,phase:null,frames:0,reuses:0};
-const reflectionBefore138=updateReflection;
-updateReflection=function(...args){
- const q=mirrors138,now=performance.now(),phone=touchDevice33(),period=phone?90:65,phase=activeScene?.key==='brookstead'?damState108().phase.value:null;
- const fresh=q.world===world&&q.resizes===device33.resizes&&q.phase===phase&&q.camera.distanceToSquared(camera.position)<4&&Math.abs(q.rotation.dot(camera.quaternion))>.999&&q.projection.equals(camera.projectionMatrix);
- if(!gameLoading&&!loading36.active&&!encounter53.active&&fresh&&now-q.at<period){q.reuses++;return;}
- const before=mirrors111.frames,result=reflectionBefore138(...args);
- if(mirrors111.frames!==before||(!loading36.active&&!gameLoading&&!encounter53.active&&world?.userData.water62)){
-  Object.assign(q,{world,at:now,resizes:device33.resizes,phase});q.camera.copy(camera.position);q.rotation.copy(camera.quaternion);q.projection.copy(camera.projectionMatrix);
-  if(mirrors111.frames!==before)q.frames++;
- }
- return result;
-};
-
 // Lighting refreshes and cached depth frames must use the same receiver bias
 // and penumbra. The old daylight recipe reset these every twenty simulation
 // ticks, while fitting restored a different recipe only on depth-draw frames.
@@ -155,7 +138,6 @@ loadSlot=function(slot='auto',...args){
 const worldBefore138=buildWorld;
 buildWorld=function(...args){
  const result=worldBefore138(...args);
- if(mirrors138.world!==world)mirrors138.world=null;
  if(shadowBudget138.world!==world)shadowBudget138.world=null;
  return result;
 };

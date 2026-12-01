@@ -2,6 +2,17 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.68 — Smoother water and faster scene preparation
+
+December 1, 2026
+
+- Brookstead keeps live reflections and animated ripples. Each water level refreshes on a budget, and reflections update after camera cuts and resizes.
+- Startup loads fewer assets by preparing Bren’s effect textures at the first encounter. Ground texture uploads can begin together.
+- Terrain and route preparation reuse exact height and road queries. Recently visited outdoor locations can reopen from a bounded cache, which clears when relevant story or graphics settings change.
+- All 15 points of interest opened in desktop and phone emulation. Startup and Brookstead frame rates improved in the focused tests. First-visit timings on phones varied in the longer sweep.
+
+[Performance timings](elyndor/previews/release-v168/results.md) · [Brookstead water comparison](elyndor/previews/release-v168/brookstead-reflections.jpg)
+
 ## Alpha Version 1.67 — More room to play on phones
 
 December 1, 2026

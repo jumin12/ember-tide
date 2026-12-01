@@ -11,12 +11,12 @@ function terrainSampler64(){
    const ux=b.x-a.x,uz=b.z-a.z,vx=c.x-a.x,vz=c.z-a.z,det=ux*vz-uz*vx;if(Math.abs(det)<1e-9)continue;
    const t={x:a.x,z:a.z,y:a.y,ux,uz,vx,vz,uy:b.y-a.y,vy:c.y-a.y,inv:1/det};
    for(let z=Math.floor(Math.min(a.z,b.z,c.z)/cell);z<=Math.floor(Math.max(a.z,b.z,c.z)/cell);z++)for(let x=Math.floor(Math.min(a.x,b.x,c.x)/cell);x<=Math.floor(Math.max(a.x,b.x,c.x)/cell);x++){
-    const key=x+','+z;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(t);
+    const key=x*1048576+z;let list=cells.get(key);if(list===undefined)cells.set(key,list=[]);list.push(t);
    }
   }
  }
  const fallback=groundAt;
- const sample=(x,z)=>{for(const t of cells.get(Math.floor(x/cell)+','+Math.floor(z/cell))??[]){const dx=x-t.x,dz=z-t.z,u=(dx*t.vz-dz*t.vx)*t.inv,v=(t.ux*dz-t.uz*dx)*t.inv;if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7)return t.y+u*t.uy+v*t.vy;}return fallback(x,z);};
+ const sample=(x,z)=>{for(const t of cells.get(Math.abs(z/cell)<524287?Math.floor(x/cell)*1048576+Math.floor(z/cell):NaN)??[]){const dx=x-t.x,dz=z-t.z,u=(dx*t.vz-dz*t.vx)*t.inv,v=(t.ux*dz-t.uz*dx)*t.inv;if(u>=-1e-7&&v>=-1e-7&&u+v<=1+1e-7)return t.y+u*t.uy+v*t.vy;}return fallback(x,z);};
  return world.userData.terrainSampler64={sample,cells:cells.size};
 }
 function withTerrainSampler64(fn,args){
@@ -57,7 +57,8 @@ findRoute=function(from,to,avoid=[],...args){
 function withBuildQueries64(fn,args,phase){
  if(buildQueries64)return fn(...args);
  const before=staticFree;buildQueries64={free:new Map(),stamp:null,phase};
- const memo=(map,fn)=>(...a)=>{const key=a.join(',');if(map.has(key))return map.get(key);const value=fn(...a);map.set(key,value);return value;};
+ // Three-number calls use an exact numeric (x,z) table per radius; every other form keeps its joined string key.
+ const memo=(map,fn)=>(...a)=>{if(a.length===3&&typeof a[0]==='number'&&typeof a[1]==='number'&&typeof a[2]==='number'){let t=map.get(a[2]);if(t===undefined)map.set(a[2],t=new XZTable());const hit=t.get(a[0],a[1]);if(hit!==XZ_MISS)return hit;const value=fn(...a);t.set(a[0],a[1],value);return value;}const key=a.join(',');if(map.has(key))return map.get(key);const value=fn(...a);map.set(key,value);return value;};
  staticFree=memo(buildQueries64.free,staticFree);
  try{return fn(...args);}finally{staticFree=before;buildQueries64=null;}
 }

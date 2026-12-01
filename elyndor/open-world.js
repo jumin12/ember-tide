@@ -49,24 +49,26 @@ function makeRoadTree136(rows){
  if(rows.length<=8)node.rows=rows;
  else{const axis=node.maxX-node.minX>=node.maxZ-node.minZ?'X':'Z';rows.sort((a,b)=>(a['min'+axis]+a['max'+axis])-(b['min'+axis]+b['max'+axis]));const n=rows.length>>1;node.left=makeRoadTree136(rows.slice(0,n));node.right=makeRoadTree136(rows.slice(n));}return node;
 }
+const roadQuery136={squared:0,kind:'trail',best:Infinity};
+function roadBound136(n,x,z){const dx=Math.max(n.minX-x,0,x-n.maxX),dz=Math.max(n.minZ-z,0,z-n.maxZ);return dx*dx+dz*dz;}
+function roadVisit136(n,x,z,q){
+ if(roadBound136(n,x,z)>q.squared)return;
+ if(n.rows){for(const r of n.rows){if(roadBound136(r,x,z)>q.squared)continue;const length=r.dx*r.dx+r.dz*r.dz,t=length?Math.max(0,Math.min(1,((x-r.a[0])*r.dx+(z-r.a[1])*r.dz)/length)):0,ex=x-r.a[0]-r.dx*t,ez=z-r.a[1]-r.dz*t,d=ex*ex+ez*ez;if(d<q.squared||d===q.squared&&q.best!==Infinity&&r.index<q.best){q.squared=d;q.kind=r.kind;q.best=r.index;}}}
+ else{const a=roadBound136(n.left,x,z),b=roadBound136(n.right,x,z);if(a<=b){if(a<=q.squared)roadVisit136(n.left,x,z,q);if(b<=q.squared)roadVisit136(n.right,x,z,q);}else{if(b<=q.squared)roadVisit136(n.right,x,z,q);if(a<=q.squared)roadVisit136(n.left,x,z,q);}}
+}
 function roadInfo(x,z){
  if(!roadTree136||roadTree136.first136!==ROAD_SEGMENTS[0]||roadTree136.last136!==ROAD_SEGMENTS.at(-1)||roadTree136.count136!==ROAD_SEGMENTS.length){
   roadTree136=makeRoadTree136(ROAD_SEGMENTS.map((q,index)=>({...q,index,minX:Math.min(q.a[0],q.b[0]),maxX:Math.max(q.a[0],q.b[0]),minZ:Math.min(q.a[1],q.b[1]),maxZ:Math.max(q.a[1],q.b[1]),dx:q.b[0]-q.a[0],dz:q.b[1]-q.a[1]})));
   roadTree136.first136=ROAD_SEGMENTS[0];roadTree136.last136=ROAD_SEGMENTS.at(-1);roadTree136.count136=ROAD_SEGMENTS.length;
  }
- let squared=65*65,kind='trail',best=Infinity;
- const bound=n=>{const dx=Math.max(n.minX-x,0,x-n.maxX),dz=Math.max(n.minZ-z,0,z-n.maxZ);return dx*dx+dz*dz;};
- const visit=n=>{
-  if(bound(n)>squared)return;
-  if(n.rows){for(const q of n.rows){if(bound(q)>squared)continue;const length=q.dx*q.dx+q.dz*q.dz,t=length?Math.max(0,Math.min(1,((x-q.a[0])*q.dx+(z-q.a[1])*q.dz)/length)):0,ex=x-q.a[0]-q.dx*t,ez=z-q.a[1]-q.dz*t,d=ex*ex+ez*ez;if(d<squared||d===squared&&best!==Infinity&&q.index<best){squared=d;kind=q.kind;best=q.index;}}}
-  else{const a=bound(n.left),b=bound(n.right);if(a<=b){if(a<=squared)visit(n.left);if(b<=squared)visit(n.right);}else{if(b<=squared)visit(n.right);if(a<=squared)visit(n.left);}}
- };visit(roadTree136);
- let d=Math.sqrt(squared);for(const t of TOWNS){const p=Math.max(0,Math.hypot(x-t.x,z-t.z)-(t.id==='highmere'?8:t.id==='square'?7:t.id==='fern'?6:4));if(p<d){d=p;kind='lane';}}return{d,kind};
+ const q=roadQuery136;q.squared=65*65;q.kind='trail';q.best=Infinity;roadVisit136(roadTree136,x,z,q);
+ let kind=q.kind,d=Math.sqrt(q.squared);for(const t of TOWNS){const p=Math.max(0,Math.hypot(x-t.x,z-t.z)-(t.id==='highmere'?8:t.id==='square'?7:t.id==='fern'?6:4));if(p<d){d=p;kind='lane';}}return{d,kind};
 }
 const nearestRoad136=roadInfo;
 roadDistance=(x,z)=>roadInfo(x,z).d;
-function riverX(z){return -43+Math.sin(z*.017)*17+Math.sin(z*.039)*4;}
-function riverWidth(z){return 5.5+Math.sin(z*.013)*1.5;}
+var riverXZ136,riverXX136,riverWidthZ136,riverWidthW136;
+function riverX(z){if(z===riverXZ136)return riverXX136;riverXZ136=z;return riverXX136=-43+Math.sin(z*.017)*17+Math.sin(z*.039)*4;}
+function riverWidth(z){if(z===riverWidthZ136)return riverWidthW136;riverWidthZ136=z;return riverWidthW136=5.5+Math.sin(z*.013)*1.5;}
 function winterAt(x,z){return smooth(181,225,-z)*smooth(65,120,x);}
 function channelDistance(x,z){const main=Math.abs(x-riverX(z))-riverWidth(z);const canal=(z>40&&z<121)?Math.abs(x-(-132+Math.sin((z-55)*.009)*1.2))-3.4:999;return Math.min(main,canal);}
 riverCenter=(z)=>riverX(z);

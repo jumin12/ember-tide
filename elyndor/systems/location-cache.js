@@ -1,6 +1,5 @@
-// One inactive outdoor location can be retained alongside the current scene.
-// Story/quality changes and new journeys invalidate it. Interiors keep their
-// existing exterior cache; all entries share reference-counted GPU ownership.
+// Recently visited outdoor locations share a bounded geometry budget.
+// Story or graphics changes invalidate their cached world state.
 const locations137={entries:new Map(),metadata:new WeakMap(),owner:null,pending:null,hits:0,misses:0,evictions:0,bytes:0};
 const heldResources137=new WeakMap();
 holdNearbyResources69=function(q){
@@ -51,8 +50,12 @@ buildWorld=function(id='approach',spawn=null,...args){
  const meta=locations137.metadata.get(world),leaving=activeScene?.kind==='poi'&&next.kind!=='interior'&&next.key!==activeScene.key&&state.mode!=='title'&&!continent68.warming;
  if(leaving&&meta?.owner===state&&meta.stamp===stamp){
   const q=captureNearby69();q.bytes137=locationBytes137(q);q.stamp137=stamp;
-  const cap=(mobileStartup116()?64:128)*1024*1024;
-  if(q.bytes137<=cap){while(locations137.entries.size)evictLocation137(locations137.entries.keys().next().value);holdNearbyResources69(q);locations137.entries.set(activeScene.key,q);locations137.bytes+=q.bytes137;retain=q;}
+  const phone=mobileStartup116(),constrained=(navigator.deviceMemory??4)<=4;
+  const cap=(phone?(constrained?72:144):256)*1024*1024,slots=phone?(constrained?1:2):3;
+  if(q.bytes137<=cap){
+   while(locations137.entries.size>=slots||locations137.bytes+q.bytes137>cap)evictLocation137(locations137.entries.keys().next().value);
+   holdNearbyResources69(q);locations137.entries.set(activeScene.key,q);locations137.bytes+=q.bytes137;retain=q;
+  }
  }
  const retainContinent=!!cached&&activeScene?.kind==='overworld'&&!continent68.warming;
  if(retainContinent)continent68.saved=captureNearby69();
