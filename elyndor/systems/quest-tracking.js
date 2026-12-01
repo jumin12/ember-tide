@@ -21,7 +21,12 @@ function updateTrackedGuidance48(){
  let arrow=mentor17.worldArrow;if(!arrow&&show){arrow=mentor17.worldArrow=document.createElement('div');arrow.id='mentor-world-arrow17';arrow.innerHTML='<b>&#9660;</b><span></span>';document.body.append(arrow);}if(!arrow)return;
  arrow.hidden=!show;arrow.classList.toggle('hidden',!show);if(!show)return;
  const goal=tracked.target,actor=goal.actor,point=V3(actor?.mesh.position.x??goal.x,(actor?.mesh.position.y??heightAt(goal.x,goal.z))+(actor?actor.size+1:2.1),actor?.mesh.position.z??goal.z).project(camera),outside=Math.abs(point.x)>.92||Math.abs(point.y)>.83||point.z>1;
- arrow.classList.toggle('offscreen',outside);arrow.style.left=clamp((point.x*.5+.5)*innerWidth,50,innerWidth-50)+'px';arrow.style.top=clamp((-point.y*.5+.5)*innerHeight,94,innerHeight-125)+'px';arrow.querySelector('span').textContent=(outside?'Tracked quest':'Quest objective')+' · '+Math.round(dist(player,goal)*(compactWorld44()?compactTraversal44.metres:1))+' m';
+ arrow.classList.toggle('offscreen',outside);
+ const x=clamp((point.x*.5+.5)*innerWidth,50,innerWidth-50)+'px';
+ const y=clamp((-point.y*.5+.5)*innerHeight,94,innerHeight-125)+'px';
+ arrow.style.left=x;arrow.style.top=y;
+ arrow.style.setProperty('--tracked-x',x);arrow.style.setProperty('--tracked-y',y);
+ arrow.querySelector('span').textContent=(outside?'Tracked quest':'Quest objective')+' · '+Math.round(dist(player,goal)*(compactWorld44()?compactTraversal44.metres:1))+' m';
 }
 mentorArrow17=updateTrackedGuidance48;
 const trackingHudBefore48=updateHUD;

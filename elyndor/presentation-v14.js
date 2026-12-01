@@ -7,7 +7,7 @@ actorTexture=function(id){const base=animationTextures.get(id),version=base?.sou
 const saveBeforeInnChronicles=saveSlot;
 saveSlot=function(slot,silent=false){if(!canRecordJourney22()){if(!silent)toast('Use a wayfarer seal at a location entrance or an inn.');return false;}return saveBeforeInnChronicles(slot,silent);};
 const openBeforeInnChronicles=openMenu;
-openMenu=function(tab){if(tab==='save'&&!canRecordJourney22())return toast('Use a wayfarer seal or an inn chronicle.');return openBeforeInnChronicles(tab);};
+openMenu=function(tab,...args){if(tab==='save'&&!canRecordJourney22())return toast('Use a wayfarer seal or an inn chronicle.');return openBeforeInnChronicles(tab,...args);};
 const menuBeforeInnChronicles=renderMenu;
 renderMenu=function(){menuBeforeInnChronicles();if(menu){$('#menu-status').textContent=atJourneyInn()?'An inn is a safe place to record your journey.':'Record your journey at an inn.';if(menu.tab==='save')$('#menu-title').textContent='Inn chronicle';}};
 

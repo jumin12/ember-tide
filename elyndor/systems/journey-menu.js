@@ -4,7 +4,7 @@ const journeyMenuLabels = {map:'World Map', journal:'Journal', inventory:'Invent
 const journeyMenuPages = new Set([...primaryTabs26, 'abilities', 'guide', 'bestiary', 'requests']);
 const journeyMenuFocusAttributes = ['id', 'data-tab', 'data-select', 'data-slot26', 'data-candidate26', 'data-inspect27',
   'data-use', 'data-equip', 'data-category', 'data-journal26', 'data-quest26', 'data-journey-request',
-  'data-journey-track', 'data-journey-join', 'data-journey-fitting', 'data-party-swap96', 'data-party-out96'];
+  'data-journey-track', 'data-journey-join', 'data-journey-fitting', 'data-party-swap96', 'data-party-out96', 'data-journey-items'];
 let journeyMenuInput = matchMedia('(pointer: coarse)').matches ? 'touch' : 'keyboard';
 
 function journeyParentTab(tab) {
@@ -52,8 +52,7 @@ function openJourneyHelp() {
 
 function journeyMenuBack() {
   if (menu.tab === 'map' && menu.mapScale === 'local') {
-    menu.mapScale = 'world';
-    renderMenu();
+    openMenu('map');
   } else if (journeyParentTab(menu.tab) !== menu.tab) {
     openMenu(journeyParentTab(menu.tab));
   } else closeMenu();
@@ -65,6 +64,7 @@ function journeyMenuPrompts() {
   const controller = journeyMenuInput === 'controller';
   const touch = journeyMenuInput === 'touch';
   footer.dataset.input = journeyMenuInput;
+  footer.closest('.journey-menu226').dataset.journeyInput = journeyMenuInput;
   const resumeKey = $('#journey-resume226 kbd');
   if (resumeKey) resumeKey.textContent = controller ? '☰' : 'Esc';
   footer.innerHTML = (touch ? '' : '<span><kbd>' + (controller ? 'D-pad' : '↑ ↓ ← →') + '</kbd> Select</span>' +
@@ -150,10 +150,13 @@ function journeyInventory(el) {
   if (!header || !grid) return;
   const strip = header.querySelector('.character-tabs26'), detail = grid.querySelector('.item-detail27');
   journeyStyleCharacterTabs(strip);
+  strip.setAttribute('role','group');
+  strip.setAttribute('aria-label','Item recipient');
   const instructions = header.querySelector('p.desc');
   if (instructions) instructions.parentElement.prepend(instructions);
   const recipient = detail.querySelector('.recipient27 img');
   if (recipient) recipient.src = journeyCharacterFace(id);
+  detail.insertAdjacentHTML('afterbegin','<button type="button" data-journey-items>← Items</button>');
   for (const row of grid.querySelectorAll('[data-inspect27]')) {
     row.setAttribute('role','button');
     row.setAttribute('aria-pressed', String(row.classList.contains('active')));
@@ -374,8 +377,12 @@ renderMenu = function(...args) {
     if (menu.tab === 'party') journeyParty(el);
     if (menu.tab === 'journal') journeyJournal(el);
     if (menu.tab === 'settings') journeySettings(el);
-    if (menu.tab === 'abilities' && !el.querySelector('[data-tab="party"]')) {
-      el.insertAdjacentHTML('afterbegin','<button type="button" data-tab="party">Back to Party</button>');
+    if (menu.tab === 'abilities') {
+      const tabs = el.querySelector('.tabs:has(>button[data-select])');
+      if (tabs) tabs.outerHTML = journeyCharacterStrip(members);
+      if (!el.querySelector('[data-tab="party"]')) {
+        el.insertAdjacentHTML('afterbegin','<button type="button" data-tab="party">Back to Party</button>');
+      }
     }
     const prior = focus && root.querySelectorAll(focus[0])[focus[1]];
     if (prior && (!nav.contains(prior) || prior.hasAttribute('aria-current')) && journeyFocus(prior)) return result;
@@ -383,6 +390,7 @@ renderMenu = function(...args) {
     if (!root.contains(document.activeElement)) journeyFocus(nav.querySelector('[aria-current]'));
   } else {
     delete shell.dataset.journeyPage;
+    delete shell.dataset.journeyInput;
     shell.querySelector('.menu-layout').prepend(nav);
     footer.firstElementChild.className = '';
     footer.firstElementChild.textContent = 'Click to choose · ↑ ↓ to navigate · Enter to confirm';
@@ -393,6 +401,15 @@ renderMenu = function(...args) {
 document.addEventListener('click',event => {
   if (!menu || !event.target.closest('.journey-menu226')) return;
   const target = event.target.closest('button');
+  if (target?.hasAttribute('data-journey-items')) return journeyFocus($('#menu-content [data-inspect27].active'));
+  if (menu.tab === 'inventory' && journeyMenuInput === 'touch' && document.body.classList.contains('compact33') &&
+      event.target.closest('[data-inspect27]')) {
+    queueMicrotask(() => {
+      if (journeyFocus($('#menu-content [data-journey-items]'))) {
+        $('#menu-content [data-journey-items]').scrollIntoView({block:'start'});
+      }
+    });
+  }
   if (target?.hasAttribute('data-journey-help')) return openJourneyHelp();
   if (target?.hasAttribute('data-journey-back')) return journeyMenuBack();
   if (target?.dataset.journeyJoin) return joinReserve96(target.dataset.journeyJoin);

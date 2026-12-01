@@ -1,0 +1,94 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8646353,
+    "sha256": "de801944b3b89e5f7ba0b0955c6882434d4dc60d46882c4f9a80bc89ff99f54d",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "previousRelease": "db3b9b4d8859bebbbd563617732ca6446614c71b",
+  "verifiedGameplaySha256": "ed827b549807dad4f720a22c4f6b32771bb9c9e72661935f6874c6992d2fe1e6",
+  "checks": {
+    "desktopSelectors": [
+      "abilities",
+      "equipment",
+      "inventory",
+      "party"
+    ],
+    "desktopExplorationScenes": [
+      "Brookstead",
+      "The Lantern Inn",
+      "Valenne"
+    ],
+    "releasePhoneViewports": [
+      [
+        280,
+        653
+      ],
+      [
+        653,
+        280
+      ],
+      [
+        320,
+        568
+      ],
+      [
+        568,
+        320
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        844,
+        390
+      ]
+    ],
+    "reviewedPhoneViewports": [
+      [
+        360,
+        640
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        430,
+        932
+      ],
+      [
+        932,
+        430
+      ]
+    ],
+    "phoneTiming": "A timed strike registered after rotation at 280 and 320 CSS px portrait widths.",
+    "persistenceRegressionCases": [
+      "stable quest identity",
+      "frozen legacy migration",
+      "unknown quest",
+      "invalid position",
+      "invalid party",
+      "invalid character data",
+      "numeric bounds",
+      "checksum",
+      "backup recovery",
+      "legacy recovery and export",
+      "waterworks progress migration",
+      "optional task validation",
+      "ordered ceremony recovery validation"
+    ],
+    "combatRegressionCases": [
+      "equipment affects full stats",
+      "multi-level growth matches preview",
+      "encounter-specific rewards",
+      "initiative",
+      "protected tutorial order",
+      "varied encounters",
+      "readable charge and heavy intentions",
+      "practice damage remains nonlethal"
+    ]
+  }
+}

@@ -402,7 +402,8 @@
     "systems/combat-hud-polish.css",
     "systems/bren-combat.css",
     "systems/dev-god-mode.css",
-    "systems/journey-menu.css"
+    "systems/journey-menu.css",
+    "systems/exploration-hud.css"
   ],
   "owners": {
     "runtime": [

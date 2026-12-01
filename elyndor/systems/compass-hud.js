@@ -1,11 +1,9 @@
 // The compass artwork frames live terrain; the clock uses the current world
 // time and simulated weather rather than values painted into the concept.
-function openLocalMap52(){
- openMenu('map');if(menu?.tab==='map'){menu.mapScale='local';renderMenu();}
-}
+function openLocalMap52(){return openMenu('map','local');}
 document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()!=='m'||e.repeat||e.target.closest('input,textarea,select,#minimap-legend51'))return;
- if(menu?.tab==='map'&&menu.mapScale==='local'){e.preventDefault();e.stopImmediatePropagation();menu.mapScale='world';renderMenu();}
+ if(menu?.tab==='map'&&menu.mapScale==='local'){e.preventDefault();e.stopImmediatePropagation();openMenu('map');}
 },true);
 function updateCompassHud52(){
  const hud=$('.world-clock');if(!hud||!player)return;

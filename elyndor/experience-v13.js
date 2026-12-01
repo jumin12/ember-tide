@@ -36,7 +36,7 @@ const interactionBeforeChatter=act;
 act=function(o){if(!o)return;if(o.type==='saveCircle'){experience.saveCircle=true;openMenu('save');return;}if(o.type==='poiExit'){returnToOverworld(o);return;}if(o.type==='villager'||['sign','water','records'].includes(o.type)||activeScene.kind==='interior'&&['shop','inn'].includes(o.type)){ambientSpeaker=o;try{return interactionBeforeChatter(o);}finally{ambientSpeaker=null;}}return interactionBeforeChatter(o);};
 MENU_TABS.splice(MENU_TABS.findIndex(q=>q[0]==='save'),1);
 const openBeforeCircle=openMenu;
-openMenu=function(tab){if(tab==='save'&&!experience.saveCircle)return toast('Record your journey at a save circle.');return openBeforeCircle(tab);};
+openMenu=function(tab,...args){if(tab==='save'&&!experience.saveCircle)return toast('Record your journey at a save circle.');return openBeforeCircle(tab,...args);};
 const closeBeforeCircle=closeMenu;
 closeMenu=function(){closeBeforeCircle();experience.saveCircle=false;};
 const renderBeforeCircle=renderMenu;

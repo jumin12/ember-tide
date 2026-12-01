@@ -138,3 +138,37 @@ body[data-minimap51].compact33.combat-ui65 #battle-party .party-card65>img{width
  body[data-minimap51].compact33 #title .title-buttons button{font-size:15px;min-height:44px;padding:8px}
 }
 @media(max-width:350px){body[data-minimap51].compact33 #hud #party-hud .party-card{padding-left:4px!important}body[data-minimap51].compact33 #hud #party-hud .portrait-frame{display:none}body[data-minimap51].compact33 #hud #party-hud .card-title{font-size:10px!important}body[data-minimap51].compact33 #hud #overworld-radar{width:96px!important;height:96px!important}body[data-minimap51].compact33 #menu .menu-meta{display:flex!important;width:44px!important;max-width:44px!important;padding-right:44px!important}body[data-minimap51].compact33 #menu #menu-gold,body[data-minimap51].compact33 #menu #menu-playtime{display:none!important}}
+
+body[data-minimap51].compact33 #title {
+ padding:calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px))
+   calc(16px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+ overscroll-behavior:contain;
+}
+body[data-minimap51].compact33 #title .title-copy>.eyebrow { margin:0 0 5px; }
+body[data-minimap51].compact33 #title .title-control19 { display:none; }
+body[data-minimap51].compact33 #title .brand26 .logo26 { max-height:27dvh; }
+body[data-minimap51].compact33 #title .title-buttons button { min-height:44px; }
+body[data-minimap51].compact33 #dialogue:not(.world-narration63) {
+ left:calc(8px + env(safe-area-inset-left, 0px))!important;
+ right:calc(8px + env(safe-area-inset-right, 0px))!important;
+ max-height:min(55dvh,calc(var(--phone-height62, 100dvh) - 24px))!important;
+ touch-action:pan-y;
+}
+body[data-minimap51].compact33 #dialogue #dialogue-next { min-height:44px!important; }
+body[data-minimap51].compact33.touch33 #dialogue #dialogue-next kbd { display:none; }
+@media(orientation:landscape) and (max-height:550px) {
+ body[data-minimap51].compact33 #title { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:12px; }
+ body[data-minimap51].compact33 #title .title-copy { min-width:0; }
+ body[data-minimap51].compact33 #title .brand26 .logo26 { max-height:23dvh; }
+ body[data-minimap51].compact33 #title .title-buttons {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:4px;
+ }
+ body[data-minimap51].compact33 #title .title-buttons #start-btn { grid-column:1/-1; }
+ body[data-minimap51].compact33 #title .title-buttons button {
+  font-size:clamp(12px,2.6vw,16px); line-height:1.1; padding:6px; white-space:normal; min-width:0; text-align:center;
+ }
+ body[data-minimap51].compact33 #title .title-buttons button>span { display:none; }
+ body[data-minimap51].compact33 #dialogue:not(.world-narration63) {
+  max-height:min(49dvh,calc(var(--phone-height62, 100dvh) - 24px))!important;
+ }
+}

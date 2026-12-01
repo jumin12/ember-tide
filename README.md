@@ -2,6 +2,17 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.67 — More room to play on phones
+
+December 1, 2026
+
+- Phone layouts keep movement, Sprint, and the minimap along the edges in portrait and landscape. Nearby actions appear in range. Status shows live party HP and MP, the full objective, time, weather, and the guide.
+- Title actions fit on short screens, inventory items appear sooner, and tapping an item opens its details. In battle, the timing control sits by the right thumb, clear of enemy cards.
+- RE-228 removes the dark box behind party selectors in Equipment, Inventory, Party, and Abilities. The gold selection line and blue keyboard and controller focus remain visible.
+- RE-229 gives the exploration HUD navy panels and gold trim indoors and outside. The minimap opens the local map on the first tap. The full world atlas loads when requested.
+
+[Phone exploration](elyndor/previews/release-v167/mobile-exploration-before-after.jpg) · [Phone inventory](elyndor/previews/release-v167/mobile-inventory-before-after.jpg) · [Party selectors](elyndor/previews/release-v167/party-selectors-before-after.jpg) · [Desktop exploration HUD](elyndor/previews/release-v167/exploration-hud-before-after.jpg)
+
 ## Alpha Version 1.66 — Journey menus, torn-paper journal, and combat icons
 
 November 30, 2026

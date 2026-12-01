@@ -47,8 +47,16 @@ function chainPaintBounds141(c){
 }
 function placeChainCue150(c){
  if(!c?.cinema141||!camera||$('#combo').classList.contains('hidden'))return;
- const n=$('#combo'),phone=mobileBattle69(),short=phone&&innerHeight<480,w=phone?(short?212:176):216,h=phone?(short?74:154):178;
- const target=chainBody150(c.target.actor),top=phone?56:76,bottom=phone?innerHeight-mobileField69().party-8:innerHeight-14;
+ const n=$('#combo');
+ if(mobileBattle69()){
+  n.chainPlacement150={
+   left:'auto',right:'var(--phone-battle-right)',top:'auto',
+   bottom:'calc(var(--measured-party-height65, var(--card-strip69)) + var(--card-inset69) + 6px)',
+   width:'min(228px, calc(100% - var(--phone-battle-left) - var(--phone-battle-right)))',height:'74px',transform:'none'
+  };
+  n.dataset.anchor150='dock';restoreChainCue150();return;
+ }
+ const w=216,h=178,target=chainBody150(c.target.actor),top=76,bottom=innerHeight-14;
  const arc=chainBody150(c.actor,c.id==='bren'?[c.cinema141.pose.clip,...(c.step===2?['comboFinalImpact']:[])]:[]);
  const bodies=[...battle.enemies.filter(e=>e.hp>0).map(e=>chainBody150(e.actor)),...[player,...followers].filter(a=>a.mesh.visible&&a!==c.actor).map(a=>chainBody150(a))];
  const obstacles=[...bodies,...visibleHudRects64('#turn-order,#battle-party,#battle-command,#world-enemy-bars27>.foe-bar27:not([hidden])')];
@@ -61,7 +69,7 @@ function placeChainCue150(c){
   for(const q of obstacles)overlap+=overlapWith(r,q);
   const score=overlapWith(r,arc)*1e5+overlap*100+Math.hypot(x+w/2-(target.left+target.right)/2,y+h/2-target.top);if(!best||score<best.score)best={x,y,score};
  }
- n.chainPlacement150={left:Math.round(best.x)+'px',top:Math.round(best.y)+'px',width:w+'px',height:h+'px',bottom:'auto',transform:'none'};restoreChainCue150();
+ n.chainPlacement150={left:Math.round(best.x)+'px',top:Math.round(best.y)+'px',width:w+'px',height:h+'px',right:'auto',bottom:'auto',transform:'none'};restoreChainCue150();
  n.dataset.anchor150='target';
 }
 function restoreChainCue150(){const n=$('#combo');for(const[k,v]of Object.entries(n.chainPlacement150??{}))if(n.style.getPropertyValue(k)!==v)n.style.setProperty(k,v,'important');}
@@ -74,7 +82,8 @@ function ensureChainCue141(){
  n.insertAdjacentHTML('beforeend','<div class="chain-beats141" aria-label="Three strike chain"><i></i><i></i><i></i></div>');
 }
 function updateChainCue141(c){
- const x=c.cinema141,n=$('#combo'),hit=$('#timing-hit'),p=c.t/c.duration,ready=x.phase==='focus'&&p>=.65&&p<=.85,focus=x.phase==='focus',text=x.phase==='windup'?'Watch the shrinking ring':focus?(ready?'Click now · Gold opening':'Wait for the gold overlap'):x.phase==='release'?(c.input==='hit'?'Strike released':p<.65?'Too early':'Too late'):x.phase==='apex'?'Rising slash':x.phase==='finalRelease'?'Finishing blow':x.phase==='flight'?'Follow through':x.phase==='hitstop'?(c.input==='hit'?'Clean hit':'Glancing hit'):x.phase==='return'?'Recovering':'Next strike';
+ const now=touchDevice33()?'Tap now':'Click now';
+ const x=c.cinema141,n=$('#combo'),hit=$('#timing-hit'),p=c.t/c.duration,ready=x.phase==='focus'&&p>=.65&&p<=.85,focus=x.phase==='focus',text=x.phase==='windup'?'Watch the shrinking ring':focus?(ready?now+' · Gold opening':'Wait for the gold overlap'):x.phase==='release'?(c.input==='hit'?'Strike released':p<.65?'Too early':'Too late'):x.phase==='apex'?'Rising slash':x.phase==='finalRelease'?'Finishing blow':x.phase==='flight'?'Follow through':x.phase==='hitstop'?(c.input==='hit'?'Clean hit':'Glancing hit'):x.phase==='return'?'Recovering':'Next strike';
  n.dataset.beat141=x.phase;n.classList.toggle('chain-ready141',ready);n.classList.toggle('chain-missed141',c.input==='miss');
  hit.disabled=!focus||!!c.input;hit.setAttribute('aria-description',ready?'Strike now':text);
  const ring=hit.querySelector('.chain-incoming141');ring.style.transform='scale('+(['windup','focus'].includes(x.phase)?mix(1.90,.70,clamp(p,0,1)):1)+')';

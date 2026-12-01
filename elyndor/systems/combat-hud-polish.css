@@ -72,16 +72,20 @@ body.combat-ui65.mobile-combat69 #battle-party .party-effects65 .status-slot65>b
   }
 }
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud {
-  --card-strip69:calc(var(--combat-party69) + 12px);
+  --card-strip69:calc(var(--combat-party69) + 6px);
   --card-inset69:max(4px,env(safe-area-inset-bottom));
+  --phone-battle-left:calc(8px + env(safe-area-inset-left, 0px));
+  --phone-battle-right:calc(8px + env(safe-area-inset-right, 0px));
 }
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-party {
-  --party-card-bottom-extension:12px;
+  --party-card-bottom-extension:6px;
+  left:var(--phone-battle-left)!important; right:var(--phone-battle-right)!important;
   height:var(--card-strip69)!important;max-height:var(--card-strip69)!important;
   grid-auto-rows:var(--card-strip69)!important;align-content:start!important;
   bottom:var(--card-inset69)!important;
 }
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command {
+  left:var(--phone-battle-left)!important; right:var(--phone-battle-right)!important;
   bottom:calc(var(--measured-party-height65,var(--card-strip69)) + var(--card-inset69) + 6px)!important;
 }
 body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-party:has(.party-effects65) {
@@ -411,4 +415,58 @@ body.combat-ui65 #battle-hud #turn-order .turn-token27.current>i {
   body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-party .party-card65 .ascension65 {
     grid-column:1 / -1;grid-row:5;margin:0;
   }
+}
+
+body.mobile-combat69 #phone-battle-help69 {
+  top:calc(4px + env(safe-area-inset-top, 0px)); right:calc(8px + env(safe-area-inset-right, 0px));
+  min-height:44px; padding:4px;
+}
+body.mobile-combat69 #phone-combat-help69 {
+  left:calc(8px + env(safe-area-inset-left, 0px)); right:calc(8px + env(safe-area-inset-right, 0px));
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>.battle-top {
+  top:calc(3px + env(safe-area-inset-top, 0px))!important;
+  left:var(--phone-battle-left)!important; right:calc(var(--phone-battle-right) + 60px)!important;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69[data-phone-dev69] #battle-hud>.battle-top {
+  left:calc(var(--phone-battle-left) + 50px)!important;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command:not(:has([data-battle-back])) {
+  height:94px!important; max-height:94px!important;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command:has([data-battle-back]),
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command.skills-panel65:has([data-battle-back]) {
+  height:auto!important; max-height:min(44dvh,220px)!important;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-command:has([data-battle-back]) #commands,
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-command.skills-panel65:has([data-battle-back]) #commands {
+  height:auto!important; min-height:0!important; max-height:none!important;
+  grid-auto-rows:minmax(44px,max-content); grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  touch-action:pan-y; overscroll-behavior:contain;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #commands [data-battle-back] {
+  position:sticky; z-index:1; top:-1px; order:-1; grid-column:1/-1;
+  justify-content:flex-start; text-align:left; padding-left:10px!important;
+  background:#0b2435!important;
+}
+body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud #combo #timing-hit {
+  min-height:44px!important;
+}
+@media (orientation:landscape) {
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command:not(:has([data-battle-back])) {
+    height:48px!important; max-height:48px!important;
+  }
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command:has([data-battle-back]),
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud>#battle-command.skills-panel65:has([data-battle-back]) {
+    max-height:clamp(140px,46dvh,166px)!important;
+  }
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-command:has([data-battle-back]) #commands,
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-command.skills-panel65:has([data-battle-back]) #commands {
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  }
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud #combo {
+    height:54px!important; min-height:54px!important; max-height:54px!important;
+    grid-template-rows:21px 21px;
+  }
+  body[data-minimap51].compact33.combat-ui65.mobile-combat69 #battle-hud #combo #timing-hit { height:44px!important; }
 }

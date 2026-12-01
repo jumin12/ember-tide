@@ -1,0 +1,372 @@
+/* The live exploration HUD shares the menu's navy panels, silver edges and
+   warm selection accents. Layout stays in CSS so every scene uses one HUD. */
+body[data-interface26] {
+  --explore-ink:#f3f3ee;
+  --explore-muted:#ccdeeb;
+  --explore-gold:#ffdfa4;
+  --explore-border:#a0c8e1c4;
+  --explore-panel:linear-gradient(165deg,#215c85 0%,#123b5c 39%,#0b2945 76%,#123451 100%);
+  --explore-button:linear-gradient(180deg,#275f85,#123851 46%,#0c2a45 83%,#1b4b6a);
+  --explore-edge:inset 0 1px 4px #c9eaff66,inset 0 -1px 3px #88d4ff55,0 2px 5px #050e19a6;
+  --explore-gilt:inset 0 1px 4px #d1eeff66,inset 0 -1px #ffe6a3,inset 0 -3px 6px #ffcf7b6b,0 2px 7px #06101bc9;
+  --explore-rule:linear-gradient(90deg,#accce38c,#a8c9db22);
+  --explore-left:max(clamp(12px,1.05vw,22px),env(safe-area-inset-left));
+  --explore-card-width:clamp(220px,15.55vw,300px);
+}
+body[data-interface26] #hud {
+  --explore-right:max(clamp(12px,1.22vw,24px),env(safe-area-inset-right));
+  --explore-top:max(clamp(12px,1.1vw,22px),env(safe-area-inset-top));
+  --explore-bottom:max(10px,env(safe-area-inset-bottom));
+  --explore-card-height:clamp(78px,11.25dvh,104px);
+  --explore-radar:clamp(172px,13.75vw,259px);
+  color:var(--explore-ink);
+  font-family:Georgia,'Times New Roman',serif;
+}
+
+body[data-interface26] #hud :is(.location,#objective,#party-hud .party-card,.world-clock) {
+  background:var(--explore-panel); border:1px solid var(--explore-border); border-image:none;
+  border-radius:7px; box-shadow:var(--explore-gilt); clip-path:none;
+  color:var(--explore-ink); text-shadow:0 1px 2px #020d19;
+}
+body[data-interface26] #hud :is(.location,#objective,.world-clock)::before,
+body[data-interface26] #hud :is(.location,#objective,.world-clock)::after { content:none; }
+
+body[data-interface26] #hud .location {
+  top:var(--explore-top); left:calc(var(--explore-left) + 9px);
+  width:max-content; min-width:clamp(230px,15.25vw,300px); max-width:clamp(270px,22vw,390px);
+  padding:9px 15px 10px clamp(60px,4.35vw,84px); text-align:left;
+}
+body[data-interface26] #hud .location .location-compass24 {
+  position:absolute; top:5px; left:5px; width:clamp(48px,3.5vw,66px); height:clamp(48px,3.5vw,66px);
+  padding:1px; background:#0b233a; border:1px solid #a5c9e459; border-radius:4px; filter:none;
+}
+body[data-interface26] #hud #chapter-label {
+  display:block; margin:0 0 3px; color:var(--explore-gold);
+  font:400 clamp(9px,.65vw,12px)/1.15 Georgia,serif; letter-spacing:.16em;
+}
+body[data-interface26] #hud #area-name {
+  margin:0; padding:0 0 4px; color:var(--explore-ink); font:400 clamp(23px,1.9vw,36px)/1.05 Georgia,serif;
+  border-bottom:1px solid transparent; border-image:var(--explore-rule) 1;
+  white-space:normal!important; overflow:visible; text-overflow:clip; overflow-wrap:anywhere;
+}
+body[data-interface26] #hud #area-subtitle {
+  contain:inline-size; margin:4px 0 0; color:var(--explore-muted); font:400 clamp(12px,.85vw,16px)/1.2 Georgia,serif;
+}
+
+body[data-interface26] #hud .hud-actions {
+  top:var(--explore-top); right:var(--explore-right); gap:7px; background:none; padding:0; border:0;
+}
+body[data-interface26] #hud :is(.hud-actions button,#mobile-nav33 button,#interact-btn,#phone-guide69),
+body[data-interface26] :is(.poi-travel-prompt,#building-entry-prompt) button,
+body[data-interface26] #touch-controls33 button {
+  background:var(--explore-button); border:1px solid var(--explore-border); border-image:none;
+  border-radius:5px; color:var(--explore-ink); box-shadow:var(--explore-edge); clip-path:none;
+  text-shadow:0 1px 2px #020e1d; font-family:Georgia,'Times New Roman',serif;
+}
+body[data-interface26] #hud :is(.hud-actions button,#mobile-nav33 button)::after { content:none; }
+body[data-interface26] #hud .hud-actions button {
+  display:flex; align-items:center; justify-content:center; flex-direction:row; gap:8px;
+  width:auto; min-width:0; height:41px; min-height:38px; padding:5px 10px; margin:0;
+}
+body[data-interface26] #hud .hud-actions button[data-open="settings"] { width:40px; padding:0; }
+body[data-interface26] #hud .hud-actions button span { font:400 clamp(13px,.86vw,17px)/1.1 Georgia,serif; }
+body[data-interface26] #hud :is(.hud-actions,#mobile-nav33) button img {
+  width:17px; height:18px; object-fit:contain; flex:none;
+  filter:brightness(0) invert(95%) sepia(8%) saturate(420%);
+}
+body[data-interface26] #hud :is(.hud-actions kbd,#interact-btn kbd),
+body[data-interface26] :is(.poi-travel-prompt,#building-entry-prompt) kbd {
+  margin:0 0 0 4px; padding:2px 4px; border-radius:3px;
+  border:1px solid #9dbbd48c; background:#081e34; color:#d7e9f6; font:500 10px/1 system-ui,sans-serif;
+}
+body[data-interface26] #hud :is(.hud-actions button,#mobile-nav33 button,#interact-btn):hover:enabled,
+body[data-interface26] :is(.poi-travel-prompt,#building-entry-prompt) button:hover:enabled {
+  background:linear-gradient(180deg,#3479a5,#13446a 65%,#1f5778); border-color:#c1edff;
+}
+body[data-interface26] #hud :is(button,#objective):focus-visible,
+body[data-interface26] :is(.poi-travel-prompt,#building-entry-prompt) button:focus-visible,
+body[data-interface26] #touch-controls33 button:focus-visible {
+  outline:2px solid #b9e9ff; outline-offset:3px;
+}
+
+body[data-interface26] #hud #objective {
+  top:calc(var(--explore-top) + 56px); right:var(--explore-right); width:clamp(255px,18vw,335px);
+  min-width:0; padding:11px 15px 13px; gap:12px; align-items:start;
+}
+body[data-interface26] #hud #objective .quest-diamond {
+  color:var(--explore-gold); text-shadow:0 0 4px #edbd8075; font:400 17px/1.25 Georgia,serif;
+}
+body[data-interface26] #hud #objective-title {
+  margin:0 0 4px; padding-bottom:3px; color:var(--explore-ink); font:400 clamp(15px,1.12vw,22px)/1.18 Georgia,serif;
+  border-bottom:1px solid transparent; border-image:var(--explore-rule) 1; overflow-wrap:break-word;
+}
+body[data-interface26] #hud #objective-detail {
+  color:var(--explore-muted); font:400 clamp(11px,.76vw,14px)/1.42 Georgia,serif; white-space:pre-line;
+}
+body[data-interface26] #hud #objective-detail::first-line { color:var(--explore-ink); }
+
+body[data-interface26] #hud #party-hud {
+  left:var(--explore-left); right:auto; bottom:calc(var(--explore-bottom) + 58px);
+  width:var(--explore-card-width); gap:clamp(6px,1.18dvh,11px); margin:0; padding:0; overflow:visible;
+}
+body[data-interface26] #hud #party-hud .party-card {
+  display:grid; grid-template-columns:calc(var(--explore-card-height) * .8) minmax(0,1fr); align-items:center;
+  width:100%; min-width:0; height:var(--explore-card-height); min-height:0; max-height:none;
+  padding:5px 12px 5px 5px; gap:10px; box-sizing:border-box;
+}
+body[data-interface26] #hud #party-hud .portrait-frame {
+  position:static; display:block; width:100%; height:100%; min-height:0; aspect-ratio:1;
+  clip-path:none; border:1px solid #7ca9ca85; border-radius:4px; box-shadow:inset 0 0 8px #06182e;
+  background:linear-gradient(155deg,#102d4b,#06192c); overflow:hidden; transform:none;
+}
+body[data-interface26] #hud #party-hud .portrait-frame .portrait {
+  object-position:center 14%!important; mask-image:linear-gradient(#000 87%,#000a); filter:none;
+}
+body[data-interface26] #hud #party-hud .card-info { min-width:0; flex:none; }
+body[data-interface26] #hud #party-hud .card-title {
+  display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; gap:4px;
+  margin:0 0 5px; padding:0; color:var(--explore-ink); font:400 clamp(15px,1.2vw,24px)/1.06 Georgia,serif;
+}
+body[data-interface26] #hud #party-hud .card-title small {
+  display:block; margin:0; color:#d8ecfa; white-space:nowrap; font:500 clamp(9px,.59vw,11px)/1.18 system-ui,sans-serif;
+}
+body[data-interface26] #hud #party-hud .meter-label {
+  display:flex; align-items:center; justify-content:space-between; gap:4px;
+  margin:0 0 2px!important; color:#e7f1f8; font:500 clamp(9px,.6vw,11px)/1.15 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+body[data-interface26] #hud #party-hud .meter {
+  height:5px; margin:0 0 5px; border:0; border-radius:1px;
+  background:#092035; box-shadow:inset 0 1px 2px #020b14;
+}
+body[data-interface26] #hud #party-hud .meter:last-child { margin-bottom:0; }
+body[data-interface26] #hud #party-hud .meter i { background:linear-gradient(#c9f4bd,#70d56e 50%,#2a984e); }
+body[data-interface26] #hud #party-hud .meter.mp i { background:linear-gradient(#dcf4ff,#79c8fc 57%,#388ac7); }
+body[data-interface26] #hud #movement-hint {
+  left:var(--explore-left); bottom:calc(var(--explore-bottom) + 9px); width:var(--explore-card-width);
+  max-width:calc(100% - 2 * var(--explore-left)); box-sizing:border-box; padding:5px 7px;
+  background:var(--explore-button); border:1px solid var(--explore-border); border-radius:4px;
+  box-shadow:var(--explore-edge); opacity:1; color:#e6f1f8; font:500 clamp(9px,.55vw,10.5px)/1.15 system-ui,sans-serif;
+}
+body[data-interface26] #hud #movement-hint span { color:#e6f1f8; }
+body[data-interface26] #hud #interact-btn { padding:9px 15px; }
+
+body[data-compass52][data-interface26] #hud #overworld-radar {
+  right:var(--explore-right); bottom:calc(var(--explore-bottom) + 69px);
+  width:var(--explore-radar); height:var(--explore-radar);
+}
+body[data-compass52][data-interface26] #hud #overworld-radar>svg {
+  background:#173c59; box-shadow:0 0 0 1px #b1d9ed66;
+}
+/* Tint only map geometry. The same icon images and hit targets stay in place. */
+#hud #overworld-radar [data-map-terrain52] > rect:is([fill="#839e7c"],[fill="#bdd0b2"],[fill="#dfd2b0"],[fill="#9eaf8b"]) { fill:#173e5b; }
+#hud #overworld-radar [data-map-terrain52] rect:is([fill="#716c5a"],[fill="#8a8067"]) { fill:#416781; stroke:#91b2c9; stroke-width:.6; }
+#hud #overworld-radar [data-map-terrain52] polyline:is([stroke="#ddcda3"],[stroke="#e8dab4"]) { stroke:#bad9e8; }
+#hud #overworld-radar [data-map-terrain52] polyline:is([stroke="#528b9d"],[stroke="#6b9faa"],[stroke="#6096a2"]) { stroke:#327aa2; }
+#hud #overworld-radar [data-map-terrain52] path[fill="#609caa"] { fill:#3178a1; }
+body[data-compass52][data-interface26] #hud .world-clock {
+  left:auto; right:var(--explore-right); bottom:var(--explore-bottom); top:auto;
+  min-width:0; width:max-content; height:49px; padding:5px 14px; gap:9px;
+}
+body[data-compass52][data-interface26] #hud #clock-icon { width:23px; height:23px; min-width:0; }
+body[data-compass52][data-interface26] #hud #clock-time { color:var(--explore-ink); font:400 22px/1 Georgia,serif; }
+body[data-compass52][data-interface26] #hud :is(#clock-phase,#weather-label) {
+  color:var(--explore-ink); font:400 clamp(12px,.95vw,18px)/1.2 Georgia,serif;
+}
+body[data-compass52][data-interface26] #hud :is(#clock-phase,#weather-icon52) {
+  border-left-color:#b3d3ea88; padding-left:12px;
+}
+body[data-compass52][data-interface26] #hud #weather-icon52 { width:23px; height:23px; background-size:23px; }
+body[data-interface26] #hud #overworld-compass {
+  left:auto; right:var(--explore-right); top:auto; bottom:calc(var(--explore-bottom) + var(--explore-radar) + 80px);
+  padding:5px 10px; gap:8px; min-width:0; transform:none;
+  background:var(--explore-button); border:1px solid #aac8dd99; border-radius:4px;
+  color:var(--explore-ink); box-shadow:var(--explore-edge); font:400 13px/1.15 Georgia,serif;
+}
+body[data-interface26] #hud #overworld-compass b { color:var(--explore-muted); }
+body[data-interface26] #mentor-world-arrow17 { z-index:2; }
+body[data-interface26] #mentor-world-arrow17 span {
+  background:var(--explore-button); border:1px solid var(--explore-border); border-radius:4px;
+  box-shadow:var(--explore-edge); color:var(--explore-ink);
+}
+body[data-interface26]:not(.compact33) #mentor-world-arrow17.offscreen {
+  --explore-marker-inset:calc(var(--explore-left) + var(--explore-card-width) + 70px);
+  left:clamp(var(--explore-marker-inset),var(--tracked-x),100dvw - var(--explore-marker-inset))!important;
+}
+
+/* Phone exploration keeps information and controls along the edges. */
+body[data-interface26].compact33 {
+  --phone-ui-top:calc(env(safe-area-inset-top, 0px) + 7px);
+  --phone-ui-right:calc(env(safe-area-inset-right, 0px) + 8px);
+  --phone-ui-bottom:calc(env(safe-area-inset-bottom, 0px) + 10px);
+  --phone-ui-left:calc(env(safe-area-inset-left, 0px) + 8px);
+  --phone-ui-header:50px;
+  --phone-ui-nav:110px;
+  --phone-ui-stick:clamp(66px, 19vw, 80px);
+  --phone-ui-radar:clamp(70px, 20vw, 88px);
+}
+body[data-interface26][data-minimap51].compact33 #hud .location {
+  top:var(--phone-ui-top)!important; left:var(--phone-ui-left)!important;
+  width:fit-content!important; max-width:calc(100% - var(--phone-ui-left) - var(--phone-ui-right) - var(--phone-ui-nav) - 8px)!important;
+  min-width:0; height:var(--phone-ui-header)!important; min-height:0;
+  display:flex; flex-direction:column; justify-content:center; overflow:hidden;
+  padding:4px 9px 4px 38px!important; border-radius:5px;
+}
+body[data-interface26][data-minimap51].compact33 #hud .location .location-compass24 {
+  left:4px; top:50%; width:27px; height:29px; transform:translateY(-50%);
+}
+body[data-interface26][data-minimap51].compact33 #hud #chapter-label {
+  margin:0 0 2px; line-height:1.1; letter-spacing:.1em;
+}
+body[data-interface26][data-minimap51].compact33 #hud #area-name {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  font:400 clamp(13px, 3.8vw, 18px)/1.05 Georgia,serif!important;
+  padding:0; border:0; overflow:hidden;
+}
+body[data-interface26][data-minimap51].compact33 #hud :is(.hud-actions,#area-subtitle,#movement-hint) {
+  display:none!important;
+}
+body[data-interface26][data-minimap51].compact33 #hud #mobile-nav33 {
+  top:var(--phone-ui-top); right:var(--phone-ui-right); gap:4px;
+}
+body[data-interface26][data-minimap51].compact33 #hud #mobile-nav33 button {
+  width:53px; height:var(--phone-ui-header); min-height:44px; padding:3px;
+  gap:3px; line-height:1.1; font-size:12px!important;
+}
+body[data-compass52][data-interface26][data-minimap51].compact33 #hud #overworld-radar {
+  top:calc(var(--phone-ui-top) + var(--phone-ui-header) + 7px)!important;
+  bottom:auto!important; right:var(--phone-ui-right)!important;
+  width:var(--phone-ui-radar)!important; height:var(--phone-ui-radar)!important; min-width:0;
+}
+body[data-interface26][data-minimap51].compact33 #hud #overworld-compass,
+body[data-interface26][data-minimap51].compact33 #hud:has(#phone-guide69:not([hidden])) #overworld-compass {
+  left:var(--phone-ui-left)!important; right:auto!important;
+  top:calc(var(--phone-ui-top) + var(--phone-ui-header) + 7px)!important; bottom:auto!important;
+  width:max-content; max-width:min(182px,calc(100% - var(--phone-ui-left) - var(--phone-ui-right) - var(--phone-ui-radar) - 8px));
+  height:auto; min-height:25px!important; padding:3px 7px!important; gap:5px;
+  font:500 11px/1.15 Georgia,serif;
+}
+body[data-interface26][data-minimap51].compact33 #overworld-compass .compass-needle { width:13px; height:13px; flex:none; }
+body[data-interface26][data-minimap51].compact33 #overworld-compass b { flex:none; font-size:10px; }
+body[data-interface26][data-minimap51].compact33 #overworld-compass::after {
+  content:""; position:absolute; inset:0 0 -19px; background:none;
+}
+body[data-interface26].compact33 #mentor-world-arrow17.offscreen {
+  left:clamp(calc(var(--phone-ui-left) + 55px),var(--tracked-x),100dvw - var(--phone-ui-right) - 55px)!important;
+  top:clamp(calc(var(--phone-ui-top) + var(--phone-ui-header) + 38px),var(--tracked-y),100dvh - var(--phone-ui-bottom) - var(--phone-ui-stick) - 18px)!important;
+}
+body[data-interface26].compact33 #mentor-world-arrow17 span { display:none; }
+body[data-interface26][data-minimap51].compact33 #touch-stick33 {
+  left:var(--phone-ui-left); bottom:var(--phone-ui-bottom); width:var(--phone-ui-stick); height:var(--phone-ui-stick);
+  background:#102a429c; border:1px solid #a0c8e19c; box-shadow:var(--explore-edge);
+}
+body[data-interface26][data-minimap51].compact33 #touch-knob33 { width:47%; height:47%; }
+body[data-interface26][data-minimap51].compact33 #touch-sprint33 {
+  left:calc(var(--phone-ui-left) + var(--phone-ui-stick) + 7px); right:auto;
+  bottom:var(--phone-ui-bottom); width:54px; height:44px; padding:3px;
+  border-radius:7px; font-size:12px;
+}
+body[data-interface26][data-minimap51].compact33 #touch-sprint33[aria-pressed="true"] {
+  color:#ffedc3; border-color:#ffe2a2; box-shadow:var(--explore-gilt);
+}
+body[data-interface26][data-minimap51].compact33 #touch-action33 {
+  right:var(--phone-ui-right); bottom:var(--phone-ui-bottom);
+  width:max-content; min-width:72px; max-width:calc(100% - var(--phone-ui-left) - var(--phone-ui-right) - var(--phone-ui-stick) - 69px);
+  min-height:48px; height:auto; padding:6px 10px; border-radius:7px;
+  font-size:14px; line-height:1.15; overflow-wrap:anywhere;
+}
+body[data-interface26][data-minimap51].compact33 #touch-action33:disabled { display:none!important; }
+
+body[data-interface26] #phone-status-panel {
+  position:fixed; inset:auto var(--phone-ui-right) var(--phone-ui-bottom) var(--phone-ui-left); margin:0 auto;
+  width:min(520px,calc(100% - var(--phone-ui-left) - var(--phone-ui-right)));
+  max-width:none; max-height:min(84dvh,calc(var(--phone-height62, 100dvh) - 24px));
+  padding:0; border:1px solid var(--explore-border); border-radius:10px;
+  background:var(--explore-panel); color:var(--explore-ink); box-shadow:var(--explore-gilt),0 10px 32px #02060bbf;
+  overflow:hidden; pointer-events:auto;
+}
+body[data-interface26] #phone-status-panel[open] { display:flex; flex-direction:column; }
+#phone-status-panel::backdrop { background:#02071280; }
+#phone-status-panel header {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none;
+  padding:6px 12px; background:#0c263e; border-bottom:1px solid #c6a97783;
+}
+#phone-status-panel h2 { margin:0; font:400 clamp(19px,5vw,24px)/1.1 Georgia,serif; }
+#phone-status-panel button { min-height:44px; min-width:44px; touch-action:manipulation; }
+#phone-status-panel header button {
+  padding:5px 11px; border:1px solid #a0c8e19c; border-radius:4px;
+  background:var(--explore-button); color:var(--explore-ink); font:400 14px Georgia,serif;
+}
+#phone-status-panel button:focus-visible { outline:2px solid #c8eaff; outline-offset:2px; }
+#phone-status-panel .phone-status-content {
+  display:grid; gap:11px; min-height:0; padding:10px 12px 13px;
+  overflow:auto; overscroll-behavior:contain; touch-action:pan-y;
+}
+#phone-status-panel h3 {
+  margin:0 0 6px; color:var(--explore-gold); font:400 15px Georgia,serif;
+}
+#phone-status-panel footer { display:flex; flex-wrap:wrap; align-items:stretch; gap:7px; }
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel :is(#party-hud,#objective,.world-clock,#phone-guide69) {
+  position:static!important; inset:auto!important; translate:none!important; transform:none!important;
+  width:auto!important; height:auto!important; min-width:0!important; max-width:none!important;
+  max-height:none!important; pointer-events:auto;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #party-hud {
+  grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:6px; overflow:visible!important;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .party-card {
+  display:grid; grid-template-columns:clamp(23px,8vw,36px) minmax(0,1fr); align-items:center; gap:6px;
+  width:100%!important; height:auto!important; min-height:57px!important; max-height:none!important;
+  padding:5px!important; border-radius:5px;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .portrait-frame {
+  display:block; position:static!important; width:100%!important; height:auto!important; aspect-ratio:4/5;
+  border-radius:3px;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .card-title {
+  gap:2px; margin:0 0 4px!important; font:400 14px/1 Georgia,serif!important; overflow:visible;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .card-title small { display:block!important; font-size:9px!important; }
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .meter-label {
+  display:flex!important; gap:2px; margin:0 0 1px!important; font:500 10px/1.1 system-ui,sans-serif; white-space:nowrap;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .meter {
+  height:3px!important; min-height:3px!important; margin:0 0 3px!important;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .meter:last-child { margin-bottom:0!important; }
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #objective {
+  min-height:0!important; display:flex; padding:8px 9px!important; cursor:default;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #objective strong,
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #objective-title {
+  margin:0; padding:0; border:0; white-space:normal; font-size:15px!important;
+}
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #objective small {
+  display:block!important; margin:3px 0 0; font:400 12px/1.35 Georgia,serif; white-space:pre-line;
+}
+body[data-compass52][data-interface26][data-minimap51].compact33 #hud #phone-status-panel .world-clock {
+  flex:1 1 150px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+  min-height:44px!important; padding:5px 7px!important; gap:5px;
+}
+body[data-compass52][data-interface26][data-minimap51].compact33 #hud #phone-status-panel :is(#clock-icon,#weather-icon52) {
+  width:15px; height:15px; min-width:15px; padding:0; background-size:contain;
+}
+body[data-compass52][data-interface26][data-minimap51].compact33 #hud #phone-status-panel #clock-phase { padding-left:3px; }
+body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #phone-guide69:not([hidden]) {
+  flex:1 1 110px; max-width:100%!important; min-height:44px; padding:4px 8px;
+  border-color:var(--explore-border); background:var(--explore-button);
+}
+@media(orientation:landscape) {
+  body[data-interface26].compact33 {
+    --phone-ui-stick:clamp(62px, 21dvh, 82px); --phone-ui-radar:clamp(65px, 22dvh, 90px);
+  }
+  body[data-interface26][data-minimap51].compact33 #hud .location {
+    max-width:min(230px,calc(100% - var(--phone-ui-left) - var(--phone-ui-right) - var(--phone-ui-nav) - 8px))!important;
+  }
+  body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel #party-hud {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  body[data-interface26][data-minimap51].compact33 #hud #phone-status-panel .party-card {
+    grid-template-columns:clamp(21px,4vw,30px) minmax(0,1fr);
+  }
+}
