@@ -62,11 +62,13 @@ loadAssets=async function(){
 // interior and story shots retain their authored staging.
 const clarityCameraBefore23=updateCamera;
 const clarityLook23=new THREE.Vector3(),clarityOffset23=new THREE.Vector3(),clarityAxis23=new THREE.Vector3(0,1,0);
+const localFollowOffset23=new THREE.Vector3(13.5,25,26);
 updateCamera=function(dt,instant=false){
  if(!player||battle||restoration||activeScene?.kind==='interior'||state.mode==='title')return clarityCameraBefore23(dt,instant);
  const macro=activeScene?.kind==='overworld',zoom=state.settings.zoom??1;
  clarityLook23.set(player.x-.4,heightAt(player.x,player.z)+1.25,player.z-(macro?2.5:3.2));
- clarityOffset23.set(macro?24:13.5,macro?44:25,macro?43:26).multiplyScalar(zoom);
+ if(macro)clarityOffset23.set(24,44,43);else clarityOffset23.copy(localFollowOffset23);
+ clarityOffset23.multiplyScalar(zoom);
  cameraTarget.lerp(clarityLook23,instant?1:1-Math.exp(-dt*7));
  camera.position.copy(cameraTarget).add(clarityOffset23);camera.fov=macro?37:34;
  camera.lookAt(cameraTarget);camera.updateProjectionMatrix();camera.updateMatrixWorld();

@@ -39,7 +39,7 @@ function footprintMarkBox151(c){
  }
  if(!(u0===u0&&u1===u1&&v0===v0&&v1===v1)){q.unbounded=true;return;}
  if(!(u1>0&&u0<1&&v1>0&&v0<1))return;
- const mu=.0072+2/q.width,mv=.0072+2/q.height;
+ const mu=q.sampleMargin+2/q.width,mv=q.sampleMargin+2/q.height;
  u0=Math.max(0,u0-mu);u1=Math.min(1,u1+mu);v0=Math.max(0,v0-mv);v1=Math.min(1,v1+mv);
  const x0=Math.max(0,Math.floor(u0*q.GX)),x1=Math.min(q.GX-1,Math.floor(u1*q.GX)),y0=Math.max(0,Math.floor(v0*q.GY)),y1=Math.min(q.GY-1,Math.floor(v1*q.GY));
  for(let y=y0;y<=y1;y++)q.mask.fill(1,y*q.GX+x0,y*q.GX+x1+1);
@@ -47,9 +47,10 @@ function footprintMarkBox151(c){
 // Readers: every water surface that will sample this image, projected with the
 // image's own matrix. A 0.3 m vertical allowance covers level changes while an
 // image is reused (at most 65 ms under 1.67's rules).
-function armMirrorFootprint151(matrix,target,readers){
+function armMirrorFootprint151(matrix,target,readers,reprojectionMargin=0){
  const q=mirrorFootprint151;q.armed=false;if(!q.enabled)return;
  q.target=target;q.mask.fill(0);q.unbounded=false;q.matrix.copy(matrix);q.width=Math.max(1,target.width);q.height=Math.max(1,target.height);
+ q.sampleMargin=.0072+reprojectionMargin;
  const m=footprintTmp151.m,e=m.elements,c=footprintTmp151.c;
  for(const o of readers){
   const g=o.geometry;if(!g?.attributes.position){q.unbounded=true;break;}

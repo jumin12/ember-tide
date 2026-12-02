@@ -1,26 +1,37 @@
 {
-  "release": "elyndor-alpha-1.69-water-2026-12-01",
-  "version": "Alpha Version 1.69",
+  "release": "elyndor-alpha-1.70-brookstead-2026-12-02",
+  "version": "Alpha Version 1.70",
   "game": "The Last Light of Elyndor",
   "artifact": {
     "file": "index.html",
-    "bytes": 8671754,
-    "sha256": "a64ad03f685a037301f506ff8e87706f4012b7138d31d6409ddfccb573782b8c",
+    "bytes": 8684024,
+    "sha256": "6917292431e61dcd5d0906d27bbbc82c9db036034df9f9d35ad8955d77a5ea23",
     "offline": false,
     "delivery": "HTML and same-origin native runtime assets"
   },
   "githubHistory": {
     "firstCommit": "8a061609410b54af58775c8bbeaab15981a55acc",
     "firstDate": "2026-10-22",
-    "previousRelease": "331b124202c74708899b4184403e42fc7cb55f5a"
+    "previousRelease": "fa3d8dba0ac2a0fd8ea1ff9fc48bd5e74580a131"
   },
   "changes": [
-    "Water reflections look as they did in Alpha 1.67 again. Every water level redraws its reflection as the camera and the Brookstead sluice move, so reflections no longer trail behind.",
-    "Reflection passes skip scenery whose mirror image cannot reach any visible water. Brookstead now uses about 1,600 draw calls per frame instead of about 2,900.",
-    "Frames rendered with and without that skip were identical to the pixel in 24 views across Brookstead, the overworld, Fern, Highmere, Alder and Valenne Harbor.",
-    "In side-by-side tests Brookstead ran faster than in Alpha 1.67, standing and walking, with far fewer long frames."
+    "Brookstead’s minimap and local map show seven public paths connecting the square, bridge, and exits. The brook follows its actual course through town.",
+    "The fountain’s reflection stays anchored while the party walks, talks, or accepts the representative’s quest. It uses the river’s reflection shading with gentler ripples.",
+    "After Soren repairs the pump, water flows into the trough first and then reaches the fountain. Splashes and ripples begin on contact, and the fountain reaches full flow in about four seconds.",
+    "Closing the world map restores the gameplay canvas to the correct size. This removes the black bands that could appear after returning to a point of interest."
   ],
   "releaseNotes": [
+    {
+      "version": "Alpha Version 1.70",
+      "date": "December 2, 2026",
+      "title": "Brookstead maps and waterworks",
+      "items": [
+        "Brookstead’s minimap and local map show seven public paths connecting the square, bridge, and exits. The brook follows its actual course through town.",
+        "The fountain’s reflection stays anchored while the party walks, talks, or accepts the representative’s quest. It uses the river’s reflection shading with gentler ripples.",
+        "After Soren repairs the pump, water flows into the trough first and then reaches the fountain. Splashes and ripples begin on contact, and the fountain reaches full flow in about four seconds.",
+        "Closing the world map restores the gameplay canvas to the correct size. This removes the black bands that could appear after returning to a point of interest."
+      ]
+    },
     {
       "version": "Alpha Version 1.69",
       "date": "December 1, 2026",
@@ -1206,12 +1217,12 @@
     "homeTravel": "Memory-limited retained room and yard, prepared gate/reflection/shadow shaders before casting",
     "explorationShadows": "Stable sharp bias/penumbra across lighting and cached frames; unchanged bounded redraw cadence",
     "spriteLighting": "Coherent party and NPC canopy reception outside combat; original art and sampling retained",
-    "waterReflections": "Alpha 1.67 refresh rules per water level; each pass skips meshes whose mirrored bounds miss every texel the water samples (0 different pixels in 24 tested views)"
+    "waterReflections": "Perspective captures and depth reuse for outdoor water, with a fixed local fountain capture during Brookstead exploration and dialogue"
   },
   "previousPublishedRelease": {
-    "version": "Alpha Version 1.68",
-    "commit": "331b124202c74708899b4184403e42fc7cb55f5a",
-    "sha256": "8a7110c985a89742f07055ee42fe363ca91992460d4122859f83ed9c14e01ad4"
+    "version": "Alpha Version 1.69",
+    "commit": "fa3d8dba0ac2a0fd8ea1ff9fc48bd5e74580a131",
+    "sha256": "a64ad03f685a037301f506ff8e87706f4012b7138d31d6409ddfccb573782b8c"
   },
   "housing": {
     "maximumOwnedHomes": 1,
@@ -1257,9 +1268,9 @@
     "allAbilityPreviews": true
   },
   "validation": {
-    "file": "elyndor/previews/release-v169/verification.json",
-    "sha256": "36253fd991ad97149a927ae79a59ed146b5d11806a0739fb7dc78d5c4109b9fd",
+    "file": "elyndor/previews/release-v170/verification.json",
+    "sha256": "468348b8845152e6e125afbb9cee259ffab5ff3937425508c84d5dee5a48acd0",
     "finalRelease": "PASS",
-    "desktopAndPhone": false
+    "desktopAndPhone": true
   }
 }

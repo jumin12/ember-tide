@@ -2,6 +2,15 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.70 — Brookstead maps and waterworks
+
+December 2, 2026
+
+- Brookstead’s minimap and local map show seven public paths connecting the square, bridge, and exits. The brook follows its actual course through town.
+- The fountain’s reflection stays anchored while the party walks, talks, or accepts the representative’s quest. It uses the river’s reflection shading with gentler ripples.
+- After Soren repairs the pump, water flows into the trough first and then reaches the fountain. Splashes and ripples begin on contact, and the fountain reaches full flow in about four seconds.
+- Closing the world map restores the gameplay canvas to the correct size. This removes the black bands that could appear after returning to a point of interest.
+
 ## Alpha Version 1.69 — Alpha 1.67 water with faster reflections
 
 December 1, 2026

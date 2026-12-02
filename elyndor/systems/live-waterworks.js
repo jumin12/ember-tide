@@ -74,20 +74,52 @@ renderSimulation=function(alpha){
 
 // Real moving water retains its native color. Only the wheel's short wake and
 // the corrugated falling sheets aerate, with no bright stationary mist cards.
+const mirrorReprojection111=`
+ uniform mat4 reflectionMatrix62,upperMatrix62,mirrorInverse111,upperInverse111;
+ uniform sampler2D mirrorDepth111,upperDepth111;
+ uniform vec3 mirrorEye111,upperEye111;
+ uniform vec2 mirrorDepthReady111;
+ vec4 reprojectMirror111(vec4 projected,sampler2D depthMap,mat4 inverseProjection,mat4 projection,vec3 sourceEye,float ready){
+  vec3 movement=cameraPosition-sourceEye;
+  if(ready<.5||projected.w<=.001||dot(movement,movement)<.000001)return projected;
+  vec2 uv=projected.xy/projected.w;
+  if(any(lessThan(uv,vec2(.005)))||any(greaterThan(uv,vec2(.995))))return projected;
+  float depth=texture2D(depthMap,uv).x;
+  if(depth>=.99999)return projected;
+  vec4 reflectedPoint=inverseProjection*vec4(uv,depth,1.);
+  vec3 ray=worldWater62-cameraPosition;ray.y=-ray.y;
+  if(reflectedPoint.w<=.000001||ray.y<=.001)return projected;
+  float distance=(reflectedPoint.y/reflectedPoint.w-worldWater62.y)/ray.y;
+  if(distance<=0.)return projected;
+  vec4 current=projection*vec4(worldWater62+ray*distance,1.);
+  if(current.w<=.001)return projected;
+  vec2 change=clamp(current.xy/current.w-uv,vec2(-.022),vec2(.022));
+  return vec4(projected.xy+change*projected.w,projected.zw);
+ }
+`;
 const movingWaterBefore111=waterMaterial62;
 waterMaterial62=function(o,...args){
- const m=movingWaterBefore111(o,...args),before=m.onBeforeCompile,key=m.customProgramCacheKey(),brook=activeScene?.key==='brookstead';
+ const m=movingWaterBefore111(o,...args),before=m.onBeforeCompile,key=m.customProgramCacheKey(),brook=activeScene?.key==='brookstead',u=waterUniforms62.get(m);
+ Object.assign(u,{mirrorDepth111:{value:null},upperDepth111:{value:null},mirrorInverse111:{value:new THREE.Matrix4()},upperInverse111:{value:new THREE.Matrix4()},
+  mirrorEye111:{value:V3()},upperEye111:{value:V3()},mirrorDepthReady111:{value:new THREE.Vector2()}});
  m.userData.liveWater111=true;m.onBeforeCompile=function(s,...a){before.call(this,s,...a);
   // A small wave displacement keeps a reflected face sharp, while moving it
   // with the surface. The former offset displaced it by tens of screen pixels.
   s.fragmentShader=s.fragmentShader.replace('vec2 ripple62=vec2(waveX62,waveZ62)*.04','vec2 ripple62=vec2(waveX62,waveZ62)*.0035');
+  // The stored depth lets a cached image follow the current reflected ray
+  // between captures. Fresh captures take the exact planar projection.
+  s.fragmentShader=s.fragmentShader.replace('float mirrorCoverage62(vec4 p)',mirrorReprojection111+'float mirrorCoverage62(vec4 p)')
+   .replace(',uv62=reflected62.xy/max(.001,reflected62.w)+ripple62;',`;vec4 lower111=reprojectMirror111(reflected62,mirrorDepth111,mirrorInverse111,reflectionMatrix62,mirrorEye111,mirrorDepthReady111.x);vec2 uv62=lower111.xy/max(.001,lower111.w)+ripple62;`)
+   .replace('mirrorCoverage62(reflected62);','mirrorCoverage62(lower111);')
+   .replace('vec2 up62=upperReflected62.xy/max(.001,upperReflected62.w)+ripple62;',`vec4 upper111=reprojectMirror111(upperReflected62,upperDepth111,upperInverse111,upperMatrix62,upperEye111,mirrorDepthReady111.y);vec2 up62=upper111.xy/max(.001,upper111.w)+ripple62;`)
+   .replace('mirrorCoverage62(upperReflected62),','mirrorCoverage62(upper111),');
   if(brook){s.uniforms.millWake111=mill111.wake;s.fragmentShader='uniform vec4 millWake111;\n'+s.fragmentShader;
    s.fragmentShader=s.fragmentShader.replace('foam62=clamp(foam62,0.,.7);',`float wakeAlong111=worldWater62.z-millWake111.y;float wakeWidth111=.55+max(0.,wakeAlong111)*.13;float wake111=exp(-pow((worldWater62.x-millWake111.x)/wakeWidth111,2.))*smoothstep(-.6,1.,wakeAlong111)*(1.-smoothstep(2.,6.,wakeAlong111))*millWake111.z;
     foam62+=wake111*smoothstep(.47,.76,foamGrain62)*.22;
     if(cascade62>.5){float sheet111=1.-abs(normalize(cross(dFdx(worldWater62),dFdy(worldWater62))).y);float bubbles111=texture2D(foamArt103,stream62*vec2(.80,1.6)).r;foam62+=sheet111*smoothstep(.48,.82,bubbles111)*.25*opening108;}
     foam62=clamp(foam62,0.,.78);`);
   }
- };m.customProgramCacheKey=()=>key+'-live-water111-'+brook;return m;
+ };m.customProgramCacheKey=()=>key+'-live-water-depth111-'+brook;return m;
 };
 const shapedFallsBefore111=updateCascadeJoins18;
 updateCascadeJoins18=function(q){
@@ -125,7 +157,15 @@ const presentation111={depth:0,id:0,mirrored:-1},presentationBefore111=render;
 render=function(...args){if(!presentation111.depth)presentation111.id++;presentation111.depth++;try{return presentationBefore111(...args);}finally{presentation111.depth--;}};
 function mirrorSize111(target){
  renderer.getDrawingBufferSize(mirrors111.size);
- const {x,y}=mirrors111.size,phone=touchDevice33(),high=state.settings.quality==='high';
+ const phone=touchDevice33(),quality=state.settings.quality,high=quality==='high';
+ // A balanced-tier change should resize one color buffer. Reallocating
+ // five live water targets on the next walk frame can stall the GPU driver.
+ if(quality==='balanced'&&!softwareBudget()){
+  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight),phoneRaster=usesPhoneRaster92(w,h);
+  const ratio=Math.min(devicePixelRatio||1,phoneRaster?3:1.25,Math.sqrt((phoneRaster?4300000:2400000)/(w*h)));
+  mirrors111.size.set(Math.max(160,Math.round(w*ratio)),Math.max(160,Math.round(h*ratio)));
+ }
+ const {x,y}=mirrors111.size;
  const scale=Math.min(phone?.5:high?.8:.625,Math.sqrt((phone?360000:high?1050000:640000)/(x*y)));
  const w=Math.max(1,Math.round(x*scale)),h=Math.max(1,Math.round(y*scale));
  if(target.width!==w||target.height!==h){target.setSize(w,h);target.texture.generateMipmaps=false;target.texture.minFilter=target.texture.magFilter=THREE.LinearFilter;}
@@ -134,20 +174,25 @@ function waterVisible111(o){
  if(!o?.visible)return false;const patches=o===water?world.userData.waterPatches:o.userData.poolPatches;if(patches?.length)return patches.some(b=>mirrors111.frustum.intersectsBox(b));
  if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();return mirrors111.frustum.intersectsObject(o);
 }
-// Reflect the actual view basis (including cutscenes and camera easing).
-// An oblique near plane also clips custom shaders that omit Three's clipping chunks.
-function setWaterMirrorCamera(level){
+const cascadeLevels111={70:['reservoir','headrace'],80:['headrace','millrace'],98:['millrace','lowerBrook']};
+function cascadeRoles111(fall){return cascadeLevels111[fall.userData.join.z]??cascadeLevels111[98];}
+// Reflect the main eye and basis across the actual surface. A slightly wider
+// capture gives ripples and short camera moves room around the frame edges.
+function setWaterMirrorCamera(level,source=camera){
  const c=reflectionCamera,plane=new THREE.Plane(V3(0,1,0),-level-.012);
- c.copy(camera);c.position.setFromMatrixPosition(camera.matrixWorld);c.position.y=2*level-c.position.y;
- const forward=camera.getWorldDirection(V3());forward.y*=-1;
- c.up.setFromMatrixColumn(camera.matrixWorld,1);c.up.y*=-1;
+ c.copy(source);c.position.setFromMatrixPosition(source.matrixWorld);c.position.y=2*level-c.position.y;
+ const forward=source.getWorldDirection(V3());forward.y*=-1;
+ c.up.setFromMatrixColumn(source.matrixWorld,1);c.up.y*=-1;
  c.lookAt(forward.add(c.position));c.updateMatrixWorld(true);
+ const e=c.projectionMatrix.elements;
+ for(const i of [0,5,8,9])e[i]*=.89;
+ c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
  const eyePlane=plane.clone().applyMatrix4(c.matrixWorldInverse),v=new THREE.Vector4(...eyePlane.normal.toArray(),eyePlane.constant);
  const q=new THREE.Vector4(Math.sign(v.x)||1,Math.sign(v.y)||1,1,1).applyMatrix4(c.projectionMatrixInverse);
  const denominator=v.dot(q);
  if(denominator>.0001){
-  v.multiplyScalar(2/denominator);const e=c.projectionMatrix.elements;
-  e[2]=v.x;e[6]=v.y;e[10]=v.z+1;e[14]=v.w;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+  v.multiplyScalar(2/denominator);
+  e[2]=v.x-e[3];e[6]=v.y-e[7];e[10]=v.z-e[11];e[14]=v.w-e[15];c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
   // The near plane now clips at this exact water height; a matching shader
   // plane removed nothing more and linked a second program per material.
   return null;
@@ -162,100 +207,163 @@ function presentShadow111(){
  try{renderer.setRenderTarget(post.target);renderer.render(scene,camera);}finally{renderer.renderBufferDirect=draw;renderer.autoClear=clear;renderer.setRenderTarget(target);}
 }
 const previousMirrors111=updateReflection;
-// Alpha 1.67 reflections, drawn per water level. Every level keeps the image it
-// was drawn with, paired with that camera's matrix, and is redrawn exactly when
-// 1.67 would redraw it: after a camera cut, turn, zoom change, resize, world or
-// sluice change, during loading, or once its image is 65 ms old (90 ms on a
-// phone). Spare redraws are spread across frames at the same average rate, so
-// the levels no longer all land on one frame.
+// Each level keeps the image and projection from the same draw. Continuous
+// ripple time stays in the water shader; it is not a camera cut or a change
+// to the reflected geometry. Refresh older images first on balanced/low.
 const mirrorLevels111=new WeakMap();
-Object.assign(mirrors111,{reuses:0,credit:0,lastCall:-Infinity});
-function mirrorLevelStale111(s,now,period,phase){
- return !s||s.world!==world||s.resizes!==device33.resizes||s.phase!==phase||!(now-s.at<period)||
-  !(s.eye.distanceToSquared(camera.position)<4)||!(Math.abs(s.rotation.dot(camera.quaternion))>.999)||!s.projection.equals(camera.projectionMatrix);
+Object.assign(mirrors111,{reuses:0});
+function mirrorViewChanged111(s){
+ const e=camera.projectionMatrix.elements,p=s?.projection.elements;
+ return !s||s.world!==world||s.width!==innerWidth||s.height!==innerHeight||s.quality!==state.settings.quality||
+  s.weather!==state.settings.weather||Math.abs(s.minutes-state.worldMinutes)>12||
+  s.waterworks!==mirrorWaterworks111()||s.eye.distanceToSquared(camera.position)>4||
+  Math.abs(s.rotation.dot(camera.quaternion))<.997||Math.abs(e[0]-p[0])>.05||Math.abs(e[5]-p[5])>.05||e[8]!==p[8]||e[9]!==p[9];
+}
+function mirrorWaterworks111(){return (state.flags.gate_open?1:0)+(state.flags.pump_repaired?2:0)+(state.river17?.released?4:0);}
+function mirrorImageDue111(s,now,level,phone){
+ const moving=s.eye.distanceToSquared(camera.position)>.020||Math.abs(s.rotation.dot(camera.quaternion))<.9999;
+ return now-s.at>=(moving?(phone?39:30):(phone?82:67))||Math.abs(s.level-level)>.025;
+}
+function mirrorPoseExpired111(s){
+ const travel=activeScene.kind==='overworld'?4:1.2;
+ return s.eye.distanceToSquared(camera.position)>travel*travel||Math.abs(s.rotation.dot(camera.quaternion))<.9997;
+}
+function mirrorDepthTarget111(target){
+ if(target.depthTexture)return;
+ target.dispose();
+ const depth=new THREE.DepthTexture(target.width,target.height,THREE.UnsignedIntType);
+ depth.minFilter=depth.magFilter=THREE.NearestFilter;
+ target.depthTexture=depth;
+}
+function bindMirror111(u,mirror,upper=false){
+ if(upper){
+  u.upperMirror62.value=mirror.target.texture;u.upperMatrix62.value=mirror.matrix;
+  u.upperDepth111.value=mirror.target.depthTexture;u.upperInverse111.value=mirror.inverse;u.upperEye111.value=mirror.eye;
+  u.mirrorDepthReady111.value.y=1;
+ }else{
+  u.mirror62.value=mirror.target.texture;u.reflectionMatrix62.value=mirror.matrix;
+  u.mirrorDepth111.value=mirror.target.depthTexture;u.mirrorInverse111.value=mirror.inverse;u.mirrorEye111.value=mirror.eye;
+  u.mirrorDepthReady111.value.x=1;u.reflect62.value=1;
+ }
 }
 updateReflection=function(...args){
  installMirrorFootprint151();
  if(!world||encounter53.active||!['poi','overworld'].includes(activeScene?.kind)||!world.userData.water62)return previousMirrors111(...args);
  if((gameLoading||loading36.active)&&!loading36.presentingDestination)return previousMirrors111(...args);
  if(presentation111.depth){if(presentation111.mirrored===presentation111.id)return;presentation111.mirrored=presentation111.id;}
- const now=performance.now(),phone=touchDevice33(),period=phone?90:65,brook=activeScene.key==='brookstead',phase=brook?damState108().phase.value:null;
- const loading=gameLoading||loading36.active||encounter53.active,known=mirrors111.known;
- // Like 1.67's limiter, skip the whole update (including the scene scan) when
- // every level drawn last time is still fresh and no spread redraw is owed.
- if(!loading&&known?.world===world&&known.owners.length){
-  const step=Math.min(period,Math.max(0,now-mirrors111.lastCall)),credit=Math.min(known.owners.length,mirrors111.credit+known.owners.length*step/period);
-  if(credit<1&&known.owners.every(o=>!mirrorLevelStale111(mirrorLevels111.get(o),now,period,phase))){mirrors111.lastCall=now;mirrors111.credit=credit;mirrors111.reuses++;return;}
- }
+ const now=performance.now(),phone=touchDevice33(),brook=activeScene.key==='brookstead';
+ const phase=brook?damState108().phase.value:null,high=state.settings.quality==='high',loading=gameLoading||loading36.active;
+ const known=mirrors111.known,cut=loading||mirrorViewChanged111(known);
+ if(!cut&&!high&&!brook&&known.owners.length&&known.owners.every(o=>{
+  const s=mirrorLevels111.get(o);return s&&!mirrorPoseExpired111(s)&&!mirrorImageDue111(s,now,s.level,phone);
+ })){mirrors111.reuses++;return;}
  camera.updateMatrixWorld(true);mirrors111.frustum.setFromProjectionMatrix(mirrors111.matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  const surfaces=[],excluded=[];
  if(brook&&world.userData.fallsPhase111!==damState108().phase.value)updateCascadeJoins18(riverState17());
+ const falls=brook?world.userData.brookFallObjects??[]:[];
+ const adjoining=new Set(falls.filter(waterVisible111).flatMap(cascadeRoles111));
  let candidates;
- if(brook){candidates=[water,...world.userData.waterPools??[]].filter(waterVisible111);if(!candidates.length)return;}
+ if(brook){candidates=[water,...world.userData.waterPools??[]].filter(o=>waterVisible111(o)||o?.visible&&adjoining.has(o.userData.waterRole));if(!candidates.length)return;}
  world.traverseVisible(o=>{
   if(o.isMesh&&o.userData.water62)surfaces.push(o);
-  if(o.userData.viewHidden||brook&&o.material?.userData.distantArchitecture26)excluded.push(o);
+  if(brook&&o.material?.userData.distantArchitecture26)excluded.push(o);
  });
  candidates??=surfaces.filter(o=>!o.userData.waterfall&&waterVisible111(o));if(!candidates.length)return;
  // Group the visible surfaces by water level, exactly as 1.67 did.
  const groups=new Map();
  for(const o of candidates){
   let level=o.position.y;if(brook&&o.userData.fill17){const f=o.userData.fill17;level=sampleCurrent18(f,(f.start+f.end)/2,riverState17());}
-  else if(o.userData.freshwater38)level=traversalWaterHeight(player.x,player.z)+.035;
-  const key=level.toFixed(3);let g=groups.get(key);
+  else if(activeScene.kind==='overworld'&&o.userData.freshwater38)level=traversalWaterHeight(cameraTarget.x,cameraTarget.z)+.035;
+  const key=o.userData.waterRole==='fountain'?'fountain':level.toFixed(3);let g=groups.get(key);
   if(!g){g={key,level,owner:o,surfaces:[]};groups.set(key,g);}
   g.surfaces.push(o);
  }
- const list=[...groups.values()],byTarget=new Map();mirrors111.known={world,owners:list.map(g=>g.owner)};
+ const list=[...groups.values()],usedTargets=new Set();
+ if(cut)mirrors111.known={world,width:innerWidth,height:innerHeight,quality:state.settings.quality,weather:state.settings.weather,
+  minutes:state.worldMinutes,waterworks:mirrorWaterworks111(),eye:camera.position.clone(),rotation:camera.quaternion.clone(),projection:camera.projectionMatrix.clone(),owners:[]};
+ // Keep the cut reference at the previous view, so a teleport refreshes all
+ // levels while ordinary walking can distribute them between frames.
+ const view=mirrors111.known;view.eye.copy(camera.position);view.rotation.copy(camera.quaternion);view.projection.copy(camera.projectionMatrix);view.owners=list.map(g=>g.owner);
  let allWater=null;
  for(const g of list){
-  const o=g.owner;g.target=o.userData.poolTarget??(o===water?reflectionTarget:mirrors111.owned.get(o));
-  g.state=mirrorLevels111.get(o);g.stale=loading||mirrorLevelStale111(g.state,now,period,phase);
+  // The legacy target is resized by the device budget. Keep the capture and
+  // its depth attachment owned by this pass, including for the main river.
+  const o=g.owner;g.target=mirrors111.owned.get(o)??o.userData.poolTarget??null;
+  // A second plane cannot overwrite the pixels paired with the first plane's matrix.
+  if(usedTargets.has(g.target))g.target=null;
+  if(g.target)usedTargets.add(g.target);
+  g.fountain=g.key==='fountain';g.anchor=g.fountain?fountainMirrorView124():null;
+  const s=g.state=mirrorLevels111.get(o);
+  const missing=!s||s.world!==world||g.target!==s.target||s.anchor!==g.anchor;
+  // Walking translates the visible camera; the basin keeps its own view of
+  // the square. Explicit camera views still track their actual eye.
+  g.required=missing||(g.anchor
+   ?s.weather!==state.settings.weather||Math.abs(s.minutes-state.worldMinutes)>=6
+   :cut||mirrorPoseExpired111(s)||g.fountain&&(!s.eye.equals(camera.position)||!s.rotation.equals(camera.quaternion)||!s.projection.equals(camera.projectionMatrix)));
   // A surface that joined this level since its last redraw is not yet reading
   // its image; redraw the level now so the image is drawn for it too.
-  if(!g.stale)g.stale=g.surfaces.some(surface=>{const u=waterUniforms62.get(surface.material);return u&&(u.mirror62.value!==g.state.target.texture||u.reflectionMatrix62.value!==g.state.matrix||u.reflect62.value!==1);});
-  if(g.target){const shared=byTarget.get(g.target)??[];shared.push(g);byTarget.set(g.target,shared);}
+  if(!g.required)g.required=g.surfaces.some(surface=>{const u=waterUniforms62.get(surface.material);return u&&(u.mirror62.value!==g.state.target.texture||u.reflectionMatrix62.value!==g.state.matrix||u.reflect62.value!==1);});
  }
- // Levels that share one image are always redrawn together, in 1.67 order.
- const selected=new Set(list.filter(g=>g.stale));
- const step=Math.min(period,Math.max(0,now-mirrors111.lastCall));mirrors111.lastCall=now;
- mirrors111.credit=Math.min(list.length,mirrors111.credit+list.length*step/period)-selected.size;
- for(const g of list.filter(g=>!selected.has(g)).sort((a,b)=>a.state.at-b.state.at)){if(mirrors111.credit<1)break;selected.add(g);mirrors111.credit--;}
- mirrors111.credit=Math.max(-list.length,mirrors111.credit);
- for(const g of [...selected])if(g.target)for(const sibling of byTarget.get(g.target))selected.add(sibling);
+ const selected=new Set(list.filter(g=>g.required));
+ // At reduced graphics tiers, spreading due levels over separate frames
+ // avoids a spike even if the rolling CPU cost is low between mirror draws.
+ const crowded=brook&&list.length>=4&&device33.cpu>13.5;
+ const limit=high?list.length:crowded||profile33()<2?1:2;
+ const due=list.filter(g=>!g.anchor&&!g.required&&(high?(g.state.phase!==phase||now-g.state.at>=(phone?90:65)||!g.state.projection.equals(camera.projectionMatrix)||g.state.eye.distanceToSquared(camera.position)>.02):mirrorImageDue111(g.state,now,g.level,phone)));
+ for(const g of due.sort((a,b)=>a.state.at-b.state.at)){if(selected.size>=limit)break;selected.add(g);}
  if(!selected.size){mirrors111.reuses++;return;}
  // The reflection reads this frame's actual sharp shadow depth, rather than
  // combining yesterday's depth texture with the newly fitted light matrix.
  scene.updateMatrixWorld();if(shadow36.due&&renderer.shadowMap.needsUpdate&&sun.shadow.needsUpdate){presentShadow111();mirrors111.shadowFrames++;}
  const oldTarget=renderer.getRenderTarget(),oldClip=renderer.clippingPlanes,auto=renderer.shadowMap.autoUpdate,pending=renderer.shadowMap.needsUpdate,sunPending=sun.shadow.needsUpdate,hidden=new Map(),forestMain=forest30.main.value;
  const hide=o=>{if(o&&!hidden.has(o)){hidden.set(o,o.visible);o.visible=false;}};for(const o of surfaces)hide(o);
- for(const o of [...perf.plants,world.userData.weatherBatch36,world.userData.dust22?.mesh,world.userData.mist28,world.userData.damSpray108,world.userData.millSpray111,world.userData.current19,world.userData.releaseSpray18,world.userData.shafts24?.group])hide(o);
+ for(const o of perf.plants)if(o.userData.plantKey==='grassBlades')hide(o);
+ for(const o of [world.userData.weatherBatch36,world.userData.dust22?.mesh,world.userData.mist28,world.userData.damSpray108,world.userData.millSpray111,world.userData.current19,world.userData.releaseSpray18,world.userData.shafts24?.group])hide(o);
  // A distant skyline model is a backdrop. It must not acquire a second
  // life in Brookstead's canal, or appear through banks in an under-water view.
  for(const o of excluded)hide(o);
  const updateMatrices=scene.matrixWorldAutoUpdate;
+ // Party-reveal cutouts are only appropriate in the player's direct view.
+ const depths=cutawayUniforms.depths.value,savedDepths=depths.slice(),fades=[];
+ depths.fill(0);
+ for(const cut of world.userData.cutaways??[])if(cut.fade.value){fades.push([cut.fade,cut.fade.value]);cut.fade.value=0;}
  scene.matrixWorldAutoUpdate=false;
- renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=sun.shadow.needsUpdate=false;const rows=[],byRole=new Map();
+ forest30.main.value=0;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=sun.shadow.needsUpdate=false;const rows=[],byRole=new Map();
  try{for(const g of list){
   const o=g.owner;
   if(selected.has(g)){
-   let target=g.target;if(!target){target=new THREE.WebGLRenderTarget(256,256,{depthBuffer:true});mirrors111.owned.set(o,target);}mirrorSize111(target);
-   const plane=setWaterMirrorCamera(g.level);
-   const matrix=(o.userData.reflMatrix??=new THREE.Matrix4());matrix.copy(mirrors111.bias).multiply(reflectionCamera.projectionMatrix).multiply(reflectionCamera.matrixWorldInverse);renderer.clippingPlanes=plane?[...oldClip,plane]:oldClip;
+   let target=g.target;if(!target){target=new THREE.WebGLRenderTarget(256,256,{depthBuffer:true});mirrors111.owned.set(o,target);}
+   if(g.anchor){
+    if(target.width!==384||target.height!==384)target.setSize(384,384);
+   }else mirrorSize111(target);
+   mirrorDepthTarget111(target);
+   const source=g.anchor??camera,plane=setWaterMirrorCamera(g.level,source);
+   const s=g.state??{eye:V3(),rotation:new THREE.Quaternion(),projection:new THREE.Matrix4(),matrix:new THREE.Matrix4(),inverse:new THREE.Matrix4()};
+   const matrix=s.matrix;matrix.copy(mirrors111.bias).multiply(reflectionCamera.projectionMatrix).multiply(reflectionCamera.matrixWorldInverse);
+   s.inverse.copy(matrix).invert();renderer.clippingPlanes=plane?[...oldClip,plane]:oldClip;
    // Every surface that can read this image: this level, anything still pointing
    // at it, and Brookstead's cascades (which read the levels above and below).
    if(footprintWorthy151(target)){
     if(!allWater){allWater=[];world.traverse(w=>{if(w.isMesh&&w.userData.water62)allWater.push(w);});}
     const readers=new Set(g.surfaces);for(const w of allWater){const u=waterUniforms62.get(w.material);if(u&&(u.mirror62.value===target.texture||u.upperMirror62?.value===target.texture))readers.add(w);}
-    if(brook)for(const w of world.userData.brookFallObjects??[])readers.add(w);
-    armMirrorFootprint151(matrix,target,readers);
+    for(const fall of falls)if(cascadeRoles111(fall).some(role=>g.surfaces.some(surface=>surface.userData.waterRole===role)))readers.add(fall);
+    armMirrorFootprint151(matrix,target,readers,.022);
    }
-   try{renderer.setRenderTarget(target);renderer.render(scene,reflectionCamera);}finally{disarmMirrorFootprint151();}mirrors111.passes++;liveSurfaceStats.reflections++;
-   const s=g.state??{eye:V3(),rotation:new THREE.Quaternion(),projection:new THREE.Matrix4()};
-   Object.assign(s,{world,resizes:device33.resizes,phase,at:now,target,matrix,level:g.level,frame:mirrors111.frames+1});
-   s.eye.copy(camera.position);s.rotation.copy(camera.quaternion);s.projection.copy(camera.projectionMatrix);
+   // Camera-facing actor planes and their contact decals belong to the main view.
+   const hiddenActors=[];
+   if(g.fountain){
+    const f=world.userData.fountain123,objects=[world.userData.contacts39?.mesh,...actors.flatMap(a=>[a.mesh,a.shadow])];
+    if(g.anchor)objects.push(f.streams,f.drops);
+    for(const o of objects)if(o?.visible){o.visible=false;hiddenActors.push(o);}
+   }
+   try{renderer.setRenderTarget(target);renderer.render(scene,reflectionCamera);}
+   finally{for(const o of hiddenActors)o.visible=true;disarmMirrorFootprint151();}
+   mirrors111.passes++;liveSurfaceStats.reflections++;
+   Object.assign(s,{world,resizes:device33.resizes,phase,at:now,target,matrix,level:g.level,frame:mirrors111.frames+1,
+    anchor:g.anchor,weather:state.settings.weather,minutes:state.worldMinutes});
+   s.eye.copy(source.position);s.rotation.copy(source.quaternion);s.projection.copy(source.projectionMatrix);
    mirrorLevels111.set(o,s);g.state=s;
-   for(const surface of g.surfaces){const u=waterUniforms62.get(surface.material);if(u){u.mirror62.value=target.texture;u.reflectionMatrix62.value=matrix;u.reflect62.value=1;}}
+   for(const surface of g.surfaces){const u=waterUniforms62.get(surface.material);if(u)bindMirror111(u,s);}
   }
   const mirror=g.state;if(!mirror)continue;
   for(const surface of g.surfaces){
@@ -265,14 +373,14 @@ updateReflection=function(...args){
  }
  // Cascades read the current upper and lower pool images; the continuation
  // shares its reservoir material, so no separate stale horizon mirror exists.
- if(brook)for(const o of world.userData.brookFallObjects??[]){
-  const j=o.userData.join,u=waterUniforms62.get(o.material);if(!u)continue;
-  const upper=byRole.get(j.z===70?'reservoir':j.z===80?'headrace':'millrace'),lower=byRole.get(j.z===70?'headrace':j.z===80?'millrace':'lowerBrook');
+ for(const o of falls){
+  const u=waterUniforms62.get(o.material);if(!u)continue;
+  const [upperRole,lowerRole]=cascadeRoles111(o),upper=byRole.get(upperRole),lower=byRole.get(lowerRole);
   const up=upper??lower,down=lower??upper;u.reflect62.value=up?1:0;
-  if(up){u.upperMirror62.value=up.target.texture;u.upperMatrix62.value=up.matrix;u.mirror62.value=down.target.texture;u.reflectionMatrix62.value=down.matrix;}
+  if(up){bindMirror111(u,up,true);bindMirror111(u,down);}
  }
  mirrors111.frames++;world.userData.liveMirrors111={frame:mirrors111.frames,passes:[...selected].length,levels:rows,perPresentedFrame:selected.size===list.length,shadowFrame:mirrors111.shadowFrames};
- }finally{scene.matrixWorldAutoUpdate=updateMatrices;renderer.setRenderTarget(oldTarget);renderer.clippingPlanes=oldClip;renderer.shadowMap.autoUpdate=auto;renderer.shadowMap.needsUpdate=pending;sun.shadow.needsUpdate=sunPending;for(const[o,v]of hidden)o.visible=v;forest30.main.value=forestMain;}
+ }finally{scene.matrixWorldAutoUpdate=updateMatrices;renderer.setRenderTarget(oldTarget);renderer.clippingPlanes=oldClip;renderer.shadowMap.autoUpdate=auto;renderer.shadowMap.needsUpdate=pending;sun.shadow.needsUpdate=sunPending;for(const[o,v]of hidden)o.visible=v;forest30.main.value=forestMain;depths.set(savedDepths);for(const[fade,value]of fades)fade.value=value;}
 };
 const disposeMirrorsBefore111=disposeContinuousWorld;
 disposeContinuousWorld=function(...args){for(const t of mirrors111.owned.values())t.dispose();mirrors111.owned.clear();mill111.world=null;mill111.spray=null;return disposeMirrorsBefore111(...args);};

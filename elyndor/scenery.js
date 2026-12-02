@@ -151,27 +151,25 @@ buildWorkingCanal=function(){workingCanal();
  for(let i=0;i<7;i++)for(const yy of[-.5,.6])mesh(new THREE.SphereGeometry(.035,5,4),material('metal','#9d947b'),(i-3)*.95,yy,.28,world.userData.gate);
  const g=world.userData.pump;
  const {stream,contact,on}=brookHandPump221(g);obstacle(-122.3,50.9,1.7,1.65,'pump trough');
- const waterMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:windUniforms.time,sky:waterLight62.sky,day:waterLight62.day},
+ const pressure={value:on.value},front={value:on.value};
+ const waterMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{time:windUniforms.time,sky:waterLight62.sky,day:waterLight62.day,pressure,front},
   vertexShader:`varying vec2 flowUV;varying vec3 normalView,viewDir;void main(){
    flowUV=uv;vec4 p=modelViewMatrix*vec4(position,1.);normalView=normalMatrix*normal;viewDir=-p.xyz;gl_Position=projectionMatrix*p;}`,
-  fragmentShader:`varying vec2 flowUV;varying vec3 normalView,viewDir;uniform vec3 sky;uniform float time,day;void main(){
+  fragmentShader:`varying vec2 flowUV;varying vec3 normalView,viewDir;uniform vec3 sky;uniform float time,day,pressure,front;void main(){
+   float wet=1.-smoothstep(front,front+.055,flowUV.x);
+   if(wet<=0.)discard;
    float rim=pow(1.-abs(dot(normalize(normalView),normalize(viewDir))),1.5);
    float rip=.5+.5*sin(flowUV.x*22.-time*5.+.8*sin(flowUV.x*33.-time*7.)+flowUV.y*9.);
    vec3 tint=mix(vec3(.17,.30,.29),sky*.74,.37+.44*rim);
-   gl_FragColor=vec4(tint+vec3(.32,.34,.30)*pow(rip,4.)*(.32+.68*rim)*(.25+.75*day),.26+.45*rim+.12*rip);
+   gl_FragColor=vec4(tint+vec3(.32,.34,.30)*pow(rip,4.)*(.32+.68*rim)*(.25+.75*day),wet*pressure*(.26+.45*rim+.12*rip));
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
   }`});
  const flow=new THREE.Mesh(new THREE.TubeGeometry(stream,18,.034,10,false),waterMat);
  g.add(flow);flow.castShadow=false;flow.userData.dynamicWater=true;flow.visible=!!state.flags.pump_repaired;
- world.userData.pumpStream={group:g,ground:g.position.y,mesh:flow,contact,on};
+ world.userData.pumpStream={group:g,ground:g.position.y,mesh:flow,contact,on,front,flow:pressure,impact:on,
+  age:on.value?brookFountainSupply124.full:0};
  for(const group of[world.userData.gate,world.userData.crank,world.userData.waterwheel])mergeGroup(group);
-};
-const animateSceneryFX=updateWorldFX;
-updateWorldFX=function(dt){
- animateSceneryFX(dt);
- const pump=world.userData.pumpStream;
- if(pump){pump.mesh.visible=!!state.flags.pump_repaired;pump.on.value=Number(pump.mesh.visible);}
 };
 
 updateLighting=function(){if(!world)return;const h=state.worldMinutes/60%24,day=Math.max(0,Math.sin((h-6)/12*Math.PI)),night=1-smooth(0,.2,day),dusk=Math.max(0,1-Math.abs(h-17.5)/2.4),p=restoration?cameraTarget:player??{x:0,z:0},y=heightAt(p.x,p.z);

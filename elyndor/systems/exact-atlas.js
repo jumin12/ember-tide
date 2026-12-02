@@ -61,7 +61,14 @@ drawAtlas3d=function(){
  atlas3d.frames++;atlasMarkerPositions67(rect,c);
 };
 const nativeMapRenderBefore67=render;
-render=function(...args){if(exactAtlas67.nativeSize&&menu?.tab!=='map'){exactAtlas67.nativeSize=false;resizeNow33();}return nativeMapRenderBefore67(...args)};
+render=function(...args){
+ if(exactAtlas67.nativeSize&&(menu?.tab!=='map'||menu.mapScale==='local')){
+  exactAtlas67.nativeSize=false;
+  // The atlas changed the canvas even if the gameplay resolution stayed the same.
+  device33.key='';resizeNow33();
+ }
+ return nativeMapRenderBefore67(...args);
+};
 const exactMenuBefore67=renderAtlasMenu;
 renderAtlasMenu=function(...args){const first=!atlas3d.hasOpened;const r=exactMenuBefore67(...args);if(first){atlas3d.pitch=Math.atan2(100,Math.hypot(28,108));atlas3d.yaw=Math.atan2(28,108);drawAtlas3d();}installAtlasPicking118();return r;};
 

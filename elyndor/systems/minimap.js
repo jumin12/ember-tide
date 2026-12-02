@@ -82,13 +82,42 @@ function legendGlyph52(kind){
  return `<svg class="legend-glyph52" viewBox="${m.box.join(' ')}" aria-hidden="true"><image href="${mapIconUrl51(kind)}" width="${m.w}" height="${m.h}"/></svg>`;
 }
 const mapLocalBefore51=localJourneyMap,mapJourneyBefore51=journeyMapSVG;
+function brooksteadStreets51(svg){
+ const [south,east,north]=LEVEL_PLANS42.brookstead.routes;
+ const main=redesignedStreets[0],west=redesignedStreets[5];
+ // The square is where the main streets meet. Keep one line for each public
+ // route here, independent of the overlapping paths to doors and residents.
+ const streets=[
+  [...south.slice().reverse(),...main.slice(4,10)],
+  [...main.slice(11,16),...east],
+  [...west.slice(0,14),...north],
+  [west[5],[-138.6,68.5],[-131.6,68.5],[-128,68.5]],
+  ...NORTH_LANES122,
+  [...ROAD_DEFS[2].p.slice(0,8),main[12]]
+ ];
+ const {y:top,height}=svg.viewBox.baseVal, banks=[[],[]];
+ for(let i=0;i<=64;i++){
+  const z=top+height*i/64,x=brookChannel(z),r=brookWidth(z);
+  banks[0].push([x-r,z]);banks[1].push([x+r,z]);
+ }
+ const brook=[...banks[0],...banks[1].reverse()].map(p=>p.map(n=>n.toFixed(2)).join(',')).join('L');
+ const {x,z,r}=BROOK.plaza;
+ const oldLines=svg.querySelectorAll('polyline');
+ // Keep the brook behind the bridge and the square below its landmark.
+ oldLines[0].insertAdjacentHTML('beforebegin',`<path fill="#609caa" d="M${brook}Z"/>
+ <g data-brookstead-streets="" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  ${streets.map((line,i)=>`<polyline points="${line.map(point=>point.join(',')).join(' ')}" stroke="#ddcda3" stroke-width="${i<3?3.2:2.2}"/>`).join('')}
+  <circle cx="${x}" cy="${z}" r="${r}" fill="#ddcda3" fill-opacity=".27" stroke="#ddcda3" stroke-opacity=".55" stroke-width="1"/>
+ </g>`);
+ for(const old of oldLines)old.remove();
+}
 function mapBase51(clone=true){
  knowledge50();const key=[world.userData.serial,activeScene.kind,activeScene.key,knowledge50().cells[activeScene.key]?.length,state.visited.length,state.flags.gate_open,state.flags.prologue_complete].join('|');
  if(key===minimap51.baseKey&&minimap51.base)return clone?minimap51.base.cloneNode(true):minimap51.base;
  const text=activeScene.kind==='poi'?mapLocalBefore51():mapJourneyBefore51(true),doc=new DOMParser().parseFromString(text.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '),'image/svg+xml'),svg=doc.documentElement;
- // Remove all legacy party/NPC/objective dots and their letter glyphs. Keep
- // the original terrain, roads, building footprints and exploration mask.
+ // Remove legacy dots and letters before adding the current terrain and icons.
  for(const node of svg.querySelectorAll('circle,text'))if(!node.closest('defs'))node.remove();
+ if(activeScene.kind==='poi'&&activeScene.key==='brookstead')brooksteadStreets51(svg);
  svg.setAttribute('data-map51','north-up');svg.setAttribute('aria-label','North-up local map with player direction, quests and discovered services');
  minimap51.baseKey=key;minimap51.base=svg;return clone?svg.cloneNode(true):svg;
 }
