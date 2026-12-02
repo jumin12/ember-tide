@@ -2,6 +2,17 @@
 
 Automatic Discord changelog setup is described in [the notification guide](elyndor/docs/discord-changelog.md). Add the `DISCORD_WEBHOOK_URL` repository secret to enable announcements after verified Pages deployments.
 
+## Alpha Version 1.69 — Alpha 1.67 water with faster reflections
+
+December 1, 2026
+
+- Water reflections look as they did in Alpha 1.67 again. Every water level redraws its reflection as the camera and the Brookstead sluice move, so reflections no longer trail behind.
+- Reflection passes skip scenery whose mirror image cannot reach any visible water. Brookstead now uses about 1,600 draw calls per frame instead of about 2,900.
+- Frames rendered with and without that skip were identical to the pixel in 24 views across Brookstead, the overworld, Fern, Highmere, Alder and Valenne Harbor.
+- In side-by-side tests Brookstead ran faster than in Alpha 1.67, standing and walking, with far fewer long frames.
+
+[Water timings and pixel checks](elyndor/previews/release-v169/results.md) · [Brookstead water: 1.67, 1.68 and 1.69](elyndor/previews/release-v169/brookstead-water.jpg)
+
 ## Alpha Version 1.68 — Smoother water and faster scene preparation
 
 December 1, 2026

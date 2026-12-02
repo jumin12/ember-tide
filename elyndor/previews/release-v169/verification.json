@@ -1,0 +1,39 @@
+{
+  "artifact": {
+    "file": "index.html",
+    "bytes": 8671754,
+    "sha256": "a64ad03f685a037301f506ff8e87706f4012b7138d31d6409ddfccb573782b8c",
+    "offline": false,
+    "delivery": "HTML and same-origin native runtime assets"
+  },
+  "previousRelease": "331b124202c74708899b4184403e42fc7cb55f5a",
+  "sourceCommit": "e2658bff3245e6e580fa575f21b23b82c93bb797",
+  "verifiedGameplaySha256": "7ee970cf332d86cc9e8af044211e89cf45eb8d786e4671b66b233a72182597c0",
+  "checks": {
+    "pixelIdenticalViews": 24,
+    "differentPixels": 0,
+    "endToEnd": {
+      "start": "approach",
+      "world": "overworld",
+      "walked": 2.2,
+      "battle": true,
+      "afterBattle": {
+        "battle": false,
+        "kind": "overworld",
+        "mode": "explore"
+      },
+      "fern": "fern",
+      "route": 1,
+      "continued": {
+        "mode": "explore",
+        "scene": "overworld",
+        "kind": "overworld",
+        "key": "overworld"
+      },
+      "canContinue": true
+    },
+    "persistence": "PASS",
+    "combat": "PASS",
+    "timing": "Chrome on the desktop test PC while another job held the CPU at 70-85%; compare rows, not absolute numbers."
+  }
+}

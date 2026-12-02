@@ -1,0 +1,198 @@
+{
+  "page": "a64ad03f685a037301f506ff8e87706f4012b7138d31d6409ddfccb573782b8c",
+  "method": "One frozen frame per view rendered in full with the footprint skip off, on, and off again; counts are differing pixels.",
+  "views": [
+    {
+      "view": "poi:brookstead",
+      "drawsOff": 2911,
+      "drawsOn": 1665,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:brookstead walk d",
+      "drawsOff": 3090,
+      "drawsOn": 1625,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:brookstead walk w",
+      "drawsOff": 3004,
+      "drawsOn": 1552,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:brookstead walk a",
+      "drawsOff": 2882,
+      "drawsOn": 1611,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "world:brookstead",
+      "drawsOff": 2566,
+      "drawsOn": 2425,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "world:brookstead walk d",
+      "drawsOff": 2578,
+      "drawsOn": 2435,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "world:brookstead walk w",
+      "drawsOff": 2553,
+      "drawsOn": 2404,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "world:brookstead walk a",
+      "drawsOff": 2562,
+      "drawsOn": 2412,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:fern",
+      "drawsOff": 353,
+      "drawsOn": 353,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:fern walk d",
+      "drawsOff": 314,
+      "drawsOn": 314,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:fern walk w",
+      "drawsOff": 274,
+      "drawsOn": 274,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:fern walk a",
+      "drawsOff": 324,
+      "drawsOn": 324,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:highmere",
+      "drawsOff": 399,
+      "drawsOn": 399,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:highmere walk d",
+      "drawsOff": 404,
+      "drawsOn": 404,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:highmere walk w",
+      "drawsOff": 381,
+      "drawsOn": 381,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:highmere walk a",
+      "drawsOff": 370,
+      "drawsOn": 370,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:alder",
+      "drawsOff": 333,
+      "drawsOn": 333,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:alder walk d",
+      "drawsOff": 392,
+      "drawsOn": 392,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:alder walk w",
+      "drawsOff": 345,
+      "drawsOn": 345,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:alder walk a",
+      "drawsOff": 329,
+      "drawsOn": 329,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:harbor",
+      "drawsOff": 651,
+      "drawsOn": 651,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:harbor walk d",
+      "drawsOff": 747,
+      "drawsOn": 747,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:harbor walk w",
+      "drawsOff": 649,
+      "drawsOn": 649,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    },
+    {
+      "view": "poi:harbor walk a",
+      "drawsOff": 554,
+      "drawsOn": 554,
+      "culledVsOff": 0,
+      "culledVsLaterOff": 0,
+      "offVsLaterOff": 0
+    }
+  ]
+}
