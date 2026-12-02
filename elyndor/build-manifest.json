@@ -338,7 +338,8 @@
       "systems/settlement-streets.js",
       "systems/poi-local-shadows.js",
       "systems/dev-god-mode.js",
-      "systems/journey-menu.js"
+      "systems/journey-menu.js",
+      "systems/mirror-footprint.js"
     ]
   },
   "styles": [

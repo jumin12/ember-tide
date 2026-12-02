@@ -1,3 +1,9 @@
+// The canvas CSS width only changes when the viewport is resized. Reading it
+// every frame forced a synchronous layout right after HUD updates; this cache
+// returns the same number and re-reads it after any resize.
+const revealWidths141=new WeakMap();let revealResize141=0;addEventListener('resize',()=>{revealResize141++;});
+const revealObserver141=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{for(const e of entries)revealWidths141.delete(e.target);}):null;
+function revealClientWidth141(el){let q=revealWidths141.get(el);if(!q||q.resize!==revealResize141){if(!q)revealObserver141?.observe(el);q={width:el.clientWidth,resize:revealResize141};revealWidths141.set(el,q);}return q.width;}
 const playerReveal={circle:{value:new THREE.Vector4()},floorPlane:{value:new THREE.Vector4()},frontPlane:{value:new THREE.Vector4()},blockSize:{value:1},copies:new WeakMap(),sources:new WeakMap(),
  viewport:new THREE.Vector2(),foot:V3(),center:V3(),depth:V3(),ray:new THREE.Raycaster(),hit:V3(),hits:[],
  buildings:new WeakMap(),scenes:new WeakMap(),always:{value:1}};
@@ -138,7 +144,7 @@ function updatePlayerReveal(r,c){
   const sx=2*rx/width,sy=2*ry/height;
   q.frontPlane.value.set(sx,sy,rx*(projection[8]-1)+ry*(projection[9]-1)-nx*view[8]-nz*view[10]-sx*originX-sy*originY,horizontal-clearance);
  }else q.frontPlane.value.set(0,0,0,1);
- const pixelRatio=width / Math.max(1,r.domElement.clientWidth);
+ const pixelRatio=width / Math.max(1,revealClientWidth141(r.domElement));
  const halfHeight=Math.hypot((q.center.x-q.foot.x)*width,(q.center.y-q.foot.y)*height)*.5;
  q.blockSize.value=Math.max(1,Math.round(2*pixelRatio));
  circle.set((vp?.x??0)+(q.center.x+1)*width*.5,(vp?.y??0)+(q.center.y+1)*height*.5,
